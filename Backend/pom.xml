@@ -9,7 +9,7 @@
         <relativePath/> </parent>
     <groupId>com.Backend</groupId>
     <artifactId>Management-App</artifactId>
-    <version>0.0.1-SNAPSHOT</version>
+    <version>0.0.1</version>
     <name>Management-App</name>
     <description>Demo project for Spring Boot</description>
     <url/>
