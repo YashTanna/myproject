@@ -1,0 +1,120 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > EmployeeResponseDto</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">com.Backend.Management.App.dto</a>
+</div>
+
+<h1>Coverage Summary for Class: EmployeeResponseDto (com.Backend.Management.App.dto)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+</tr>
+<tr>
+  <td class="name">EmployeeResponseDto</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package com.Backend.Management.App.dto;
+&nbsp;
+&nbsp;import com.Backend.Management.App.model.Gender;
+&nbsp;import com.Backend.Management.App.model.Role;
+&nbsp;import lombok.Data;
+&nbsp;import lombok.ToString;
+&nbsp;
+&nbsp;import java.time.LocalDate;
+&nbsp;import java.util.List;
+&nbsp;import java.util.Set;
+&nbsp;
+&nbsp;@Data
+&nbsp;@ToString(exclude = {&quot;manager&quot;, &quot;subordinates&quot;})
+&nbsp;public class EmployeeResponseDto {
+&nbsp;
+&nbsp;    private Long id;
+&nbsp;
+&nbsp;    private String firstName;
+&nbsp;
+&nbsp;    private String lastName;
+&nbsp;
+&nbsp;    private String email;
+&nbsp;
+&nbsp;    private String phone;
+&nbsp;
+&nbsp;    private String department;
+&nbsp;
+&nbsp;    private String designation;
+&nbsp;
+&nbsp;    private String employeeCode;
+&nbsp;
+&nbsp;    private LocalDate dateOfJoining;
+&nbsp;
+&nbsp;    private LocalDate dateOfBirth;
+&nbsp;
+&nbsp;    private Gender gender;
+&nbsp;
+&nbsp;    private double baseSalary;
+&nbsp;
+&nbsp;    private Set&lt;Role&gt; role;
+&nbsp;
+&nbsp;    private AddressDto address;
+&nbsp;
+&nbsp;    private boolean active;
+&nbsp;
+&nbsp;    private List&lt;EmergencyContactDto&gt; emergencyContact;
+&nbsp;
+&nbsp;    private ManagerDto manager;
+&nbsp;
+&nbsp;    private List&lt;SubordinateDto&gt; subordinates;
+&nbsp;
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2025-12-30 15:43</div>
+</div>
+</body>
+</html>
