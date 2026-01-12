@@ -148,4 +148,5 @@ This project is licensed under the MIT License.
 🙌 Author
 
 Your Name
-GitHub: [[your-github-profile-link]](https://github.com/YashTanna-APL)
+GitHub: [[YashTanna-APL]](https://github.com/YashTanna-APL)
+
