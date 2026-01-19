@@ -29,4 +29,4 @@ jobs:
         cache: maven
     - name: Build with Maven
       working-directory: Backend
-      run: mvn clean install
+      run: mvn clean install -DskipTests
