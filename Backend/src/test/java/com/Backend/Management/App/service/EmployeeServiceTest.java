@@ -3,12 +3,17 @@ package com.Backend.Management.App.service;
 import com.Backend.Management.App.configurer.Mapper;
 import com.Backend.Management.App.dto.ChangePasswordDto;
 import com.Backend.Management.App.dto.EmployeeDto;
+import com.Backend.Management.App.dto.UpdateMyProfile;
+import com.Backend.Management.App.exception.BadRequestException;
 import com.Backend.Management.App.exception.EmployeeNotFoundException;
 import com.Backend.Management.App.exception.PasswordNotCorrectException;
+import com.Backend.Management.App.model.Address;
 import com.Backend.Management.App.model.Employee;
 import com.Backend.Management.App.repository.EmployeeRepository;
 import com.Backend.Management.App.utility.EmployeeDtoTestData;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -48,106 +53,211 @@ public class EmployeeServiceTest {
         this.employeeDto = EmployeeDtoTestData.createValidEmployeeDto();
     }
 
-    @Test
-    void shouldCreateEmployeeSuccessfully_withoutManager() {
+    @Nested
+    @DisplayName("create employee")
+    class CreateEmployee {
+        @Test
+        void shouldCreateEmployeeSuccessfully_withoutManager() {
 
-        //Given
-        Employee mappedEmployee = new Employee();
-        mappedEmployee.setId(1L);
+            //Given
+            Employee mappedEmployee = new Employee();
+            mappedEmployee.setId(1L);
 
-        Employee savedEmployee = new Employee();
-        savedEmployee.setId(1L);
+            Employee savedEmployee = new Employee();
+            savedEmployee.setId(1L);
 
-        EmployeeDto expectedEmployee = new EmployeeDto();
-        expectedEmployee.setId(1L);
+            EmployeeDto expectedEmployee = new EmployeeDto();
+            expectedEmployee.setId(1L);
 
-        mapperMock = mockStatic(Mapper.class);
+            mapperMock = mockStatic(Mapper.class);
 
-        mapperMock.when(() -> Mapper.dtoToEmployee(employeeDto, null)).thenReturn(mappedEmployee);
-        mapperMock.when(() -> Mapper.EmployeeToDto(savedEmployee)).thenReturn(expectedEmployee);
+            mapperMock.when(() -> Mapper.dtoToEmployee(employeeDto, null)).thenReturn(mappedEmployee);
+            mapperMock.when(() -> Mapper.EmployeeToDto(savedEmployee)).thenReturn(expectedEmployee);
 
-        when(repo.saveAndFlush(mappedEmployee)).thenReturn(savedEmployee);
+            when(repo.saveAndFlush(mappedEmployee)).thenReturn(savedEmployee);
 
-        //when
+            //when
 
-        EmployeeDto result = employeeService.createEmployee(employeeDto);
+            EmployeeDto result = employeeService.createEmployee(employeeDto);
 
-        //then
+            //then
 
-        assertNotNull(result);
-        assertEquals(1L, result.getId());
+            assertNotNull(result);
+            assertEquals(1L, result.getId());
 
-        verify(repo).saveAndFlush(mappedEmployee);
-        verify(service).createByEmployeeId(isNull(), eq(1L), eq(LocalDate.now().getYear()));
+            verify(repo).saveAndFlush(mappedEmployee);
+            verify(service).createByEmployeeId(isNull(), eq(1L), eq(LocalDate.now().getYear()));
 
-        mapperMock.close();
+            mapperMock.close();
+        }
     }
 
-    @Test
-    void shouldUpdatePasswordSuccessfully() {
-        Long empId = 1L;
+    @Nested
+    @DisplayName("updatePassword")
+    class UpdatePassword {
 
-        ChangePasswordDto dto = new ChangePasswordDto();
-        dto.setCurrentPassword("old123");
-        dto.setNewPassword("new123");
+        @Test
+        void shouldUpdatePasswordSuccessfully() {
+            Long empId = 1L;
 
-        Employee employee = new Employee();
-        employee.setId(empId);
-        employee.setPasswordHash("OLD_HASH");
+            ChangePasswordDto dto = new ChangePasswordDto();
+            dto.setCurrentPassword("old123");
+            dto.setNewPassword("new123");
 
-        when(repo.findById(empId)).thenReturn(Optional.of(employee));
-        when(encoder.matches("old123", "OLD_HASH")).thenReturn(true);
-        when(encoder.encode("new123")).thenReturn("NEW_HASH");
+            Employee employee = new Employee();
+            employee.setId(empId);
+            employee.setPasswordHash("OLD_HASH");
 
-        employeeService.updatePassword(empId, dto);
+            when(repo.findById(empId)).thenReturn(Optional.of(employee));
+            when(encoder.matches("old123", "OLD_HASH")).thenReturn(true);
+            when(encoder.encode("new123")).thenReturn("NEW_HASH");
 
-        verify(encoder, times(1)).encode("new123");
-        verify(repo).save(employee);
-        assertEquals("NEW_HASH", employee.getPasswordHash());
+            employeeService.updatePassword(empId, dto);
+
+            verify(encoder, times(1)).encode("new123");
+            verify(repo).save(employee);
+            assertEquals("NEW_HASH", employee.getPasswordHash());
+        }
+
+        @Test
+        void shouldThrowException_whenEmployeeNotFound() {
+            when(repo.findById(1L)).thenReturn(Optional.empty());
+
+            assertThrows(EmployeeNotFoundException.class, () -> employeeService.updatePassword(1L, new ChangePasswordDto()));
+            verify(repo).findById(1L);
+            verifyNoInteractions(encoder);
+            verify(repo, never()).save(any());
+        }
+
+        @Test
+        void shouldThrowException_whenCurrentPasswordIncorrect() {
+            Employee employee = new Employee();
+            employee.setPasswordHash("OLD_HASH");
+
+            ChangePasswordDto dto = new ChangePasswordDto();
+            dto.setCurrentPassword("wrong");
+            dto.setNewPassword("new123");
+
+            when(repo.findById(1L)).thenReturn(Optional.of(employee));
+            when(encoder.matches("wrong", "OLD_HASH")).thenReturn(false);
+
+            assertThrows(PasswordNotCorrectException.class, () -> employeeService.updatePassword(1L, dto));
+
+            verify(encoder, never()).encode(any());
+            verify(repo, never()).save(any());
+        }
+
+        @Test
+        void shouldThrowException_whenNewPasswordSameAsOld() {
+            Employee employee = new Employee();
+            employee.setPasswordHash("OLD_HASH");
+
+            ChangePasswordDto dto = new ChangePasswordDto();
+            dto.setCurrentPassword("old123");
+            dto.setNewPassword("old123");
+
+            when(repo.findById(1L)).thenReturn(Optional.of(employee));
+            when(encoder.matches("old123", "OLD_HASH")).thenReturn(true);
+
+            assertThrows(com.Backend.Management.App.exception.BadRequestException.class, () -> employeeService.updatePassword(1L, dto));
+
+            verify(repo, never()).save(any());
+        }
     }
 
-    @Test
-    void shouldThrowException_whenEmployeeNotFound() {
-        when(repo.findById(1L)).thenReturn(Optional.empty());
+    @Nested
+    class UpdateMyProfileTests {
 
-        assertThrows(EmployeeNotFoundException.class, () -> employeeService.updatePassword(1L, new ChangePasswordDto()));
-        verify(repo).findById(1L);
-        verifyNoInteractions(encoder);
-        verify(repo, never()).save(any());
-    }
+        @Test
+        void shouldThrow_whenEmployeeNotFound() {
 
-    @Test
-    void shouldThrowException_whenCurrentPasswordIncorrect() {
-        Employee employee = new Employee();
-        employee.setPasswordHash("OLD_HASH");
+            when(repo.findById(1L)).thenReturn(Optional.empty());
 
-        ChangePasswordDto dto = new ChangePasswordDto();
-        dto.setCurrentPassword("wrong");
-        dto.setNewPassword("new123");
+            assertThrows(EmployeeNotFoundException.class,
+                    () -> employeeService.updateMyProfile(1L, new UpdateMyProfile()));
 
-        when(repo.findById(1L)).thenReturn(Optional.of(employee));
-        when(encoder.matches("wrong", "OLD_HASH")).thenReturn(false);
+            verify(repo).findById(1L);
+            verify(repo, never()).save(any());
+            verify(repo, never()).existsByPhone(any());
+        }
 
-        assertThrows(PasswordNotCorrectException.class, () -> employeeService.updatePassword(1L, dto));
+        @Test
+        void shouldSave_whenPhoneNotProvided() {
 
-        verify(encoder, never()).encode(any());
-        verify(repo, never()).save(any());
-    }
+            Employee employee = validEmployee("1111");
 
-    @Test
-    void shouldThrowException_whenNewPasswordSameAsOld() {
-        Employee employee = new Employee();
-        employee.setPasswordHash("OLD_HASH");
+            UpdateMyProfile dto = new UpdateMyProfile();
+            dto.setFirstName("Yash");
 
-        ChangePasswordDto dto = new ChangePasswordDto();
-        dto.setCurrentPassword("old123");
-        dto.setNewPassword("old123");
+            when(repo.findById(1L)).thenReturn(Optional.of(employee));
+            when(repo.save(employee)).thenReturn(employee);
 
-        when(repo.findById(1L)).thenReturn(Optional.of(employee));
-        when(encoder.matches("old123", "OLD_HASH")).thenReturn(true);
+            employeeService.updateMyProfile(1L, dto);
 
-        assertThrows(com.Backend.Management.App.exception.BadRequestException.class, () -> employeeService.updatePassword(1L, dto));
+            verify(repo).save(employee);
+            verify(repo, never()).existsByPhone(any());
+        }
 
-        verify(repo, never()).save(any());
+        @Test
+        void shouldSave_whenPhoneUnchanged() {
+
+            Employee employee = validEmployee("1111");
+
+            UpdateMyProfile dto = new UpdateMyProfile();
+            dto.setPhone("1111");
+
+            when(repo.findById(1L)).thenReturn(Optional.of(employee));
+            when(repo.save(employee)).thenReturn(employee);
+
+            employeeService.updateMyProfile(1L, dto);
+
+            verify(repo).save(employee);
+            verify(repo, never()).existsByPhone(any());
+        }
+
+        @Test
+        void shouldThrow_whenPhoneAlreadyExists() {
+
+            Employee employee = validEmployee("1111");
+
+            UpdateMyProfile dto = new UpdateMyProfile();
+            dto.setPhone("2222");
+
+            when(repo.findById(1L)).thenReturn(Optional.of(employee));
+            when(repo.existsByPhone("2222")).thenReturn(true);
+
+            assertThrows(BadRequestException.class,
+                    () -> employeeService.updateMyProfile(1L, dto));
+
+            verify(repo, never()).save(any());
+        }
+
+        @Test
+        void shouldUpdatePhone_whenPhoneIsUnique() {
+
+            Employee employee = validEmployee("1111");
+
+            UpdateMyProfile dto = new UpdateMyProfile();
+            dto.setPhone("2222");
+
+            when(repo.findById(1L)).thenReturn(Optional.of(employee));
+            when(repo.existsByPhone("2222")).thenReturn(false);
+            when(repo.save(employee)).thenReturn(employee);
+
+            employeeService.updateMyProfile(1L, dto);
+
+            assertEquals("2222", employee.getPhone());
+            verify(repo).save(employee);
+        }
+
+        private Employee validEmployee(String phone) {
+            Employee employee = new Employee();
+            employee.setPhone(phone);
+
+            // REQUIRED to avoid Mapper NPE
+            employee.setAddress(new Address());
+
+            return employee;
+        }
     }
 }
