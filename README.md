@@ -1,152 +1,150 @@
-🏖️ Leave Management System
+# 🏖️ Leave Management System
 
-A full-stack Leave Management System designed to streamline employee leave requests, approvals, tracking, and reporting.
-This system helps organizations manage leave workflows efficiently with role-based access and real-time updates.
+![Build Status](https://img.shields.io/badge/Build-Passing-brightgreen)
+![License](https://img.shields.io/badge/License-MIT-blue)
+![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.0-green)
+![React Native](https://img.shields.io/badge/React_Native-0.72-blue)
 
-🚀 Features
-👨‍💼 Employee
+A full-stack **Leave Management System** designed to streamline employee leave requests, approvals, tracking, and reporting.  
+The system enables efficient leave workflows with secure role-based access and real-time updates.
 
-Apply for leave (Casual, Sick, Paid, etc.)
+---
 
-View leave status (Pending / Approved / Rejected / Cancelled)
+## 🚀 Features
 
-Cancel leave requests
+### 👨‍💼 Employee
+- Apply for leave (Casual, Sick, Paid, etc.)
+- Track leave status (Pending / Approved / Rejected / Cancelled)
+- Cancel pending leave requests
+- View monthly summaries and leave history
 
-View monthly leave summary
+### 🧑‍💼 Manager / Admin
+- Approve or reject leave requests
+- View employee-wise and monthly leave reports
+- Manage and update employee leave balances
 
-🧑‍💼 Manager / Admin
+### ⚙️ System Highlights
+- Role-based authentication and authorization (RBAC)
+- Secure JWT-based authentication
+- Clean and scalable architecture
+- Centralized exception handling
+- RESTful API design
 
-Approve or reject leave requests
+---
 
-View employee-wise leave reports
+## 🛠️ Tech Stack
 
-Monthly leave reporting
+| Layer | Technology |
+|------|------------|
+| **Backend** | Java, Spring Boot, Spring Security, JPA/Hibernate |
+| **Database** | MySQL (Production), H2 (Testing) |
+| **Authentication** | JWT (JSON Web Tokens) |
+| **Frontend** | React Native, Context API, Axios, React Navigation |
 
-Leave balance management
+---
 
-⚙️ System
+## 🏗️ Project Structure
 
-Role-based authentication & authorization
-
-Secure REST APIs
-
-Centralized error handling
-
-Clean and scalable architecture
-
-🛠️ Tech Stack
-Backend
-
-Java
-
-Spring Boot
-
-Spring Security
-
-JPA / Hibernate
-
-MySQL / H2 (for testing)
-
-JWT Authentication
-
-Frontend
-
-React / React Native
-
-Axios
-
-Context API
-
-React Navigation
-
-🏗️ Project Structure
 Leave-Management-System
 │
 ├── backend
-│   ├── controller
-│   ├── service
-│   ├── repository
-│   ├── dto
-│   ├── entity
-│   └── security
+│   └── src/main/java/com/app
+│       ├── controller      # REST Controllers
+│       ├── service         # Business Logic
+│       ├── repository      # Data Access Layer
+│       ├── dto             # Data Transfer Objects
+│       ├── entity          # JPA Entities
+│       └── security        # JWT & Security Configuration
 │
 ├── frontend
-│   ├── components
-│   ├── screens
-│   ├── context
-│   ├── services
-│   └── utils
+│   └── src
+│       ├── components      # Reusable UI Components
+│       ├── screens         # App Screens
+│       ├── context         # Context API State Management
+│       ├── services        # API Calls (Axios)
+│       └── utils           # Utility Functions
 │
 └── README.md
 
 🔐 Authentication Flow
 
-User logs in with credentials
 
-Backend generates JWT token
+User logs in with valid credentials.
 
-Token stored securely on frontend
 
-Axios interceptor attaches token to every request
+Backend validates credentials and generates a JWT token.
 
-Unauthorized requests redirect to login
 
-🧪 Testing
+Token is securely stored on the frontend (AsyncStorage / SecureStore).
 
-Backend tested using JUnit
 
-In-memory H2 Database for test environment
+Axios interceptor attaches the token to every request.
 
-API validation & error response handling
+
+Unauthorized requests (401) redirect the user to the login screen.
+
+
 
 ⚙️ Environment Setup
-Backend Configuration (application.yml or application.properties)
+Backend Configuration
+Update application.yml or application.properties:
+# Database Configuration
 spring.datasource.url=jdbc:mysql://localhost:3306/leave_management
 spring.datasource.username=root
 spring.datasource.password=your_password
 
+# Hibernate
 spring.jpa.hibernate.ddl-auto=update
-jwt.secret=your_secret_key
+
+# JWT
+jwt.secret=your_secure_secret_key_here
 
 Frontend Setup
+cd frontend
 npm install
-npm start
 
 
-For React Native:
-
-npx react-native run-android
-
-📦 Build for Production
+📦 Build & Run
 Backend
 mvn clean package
+mvn spring-boot:run
 
-Frontend
-npm run build
+Frontend (React Native)
+npm start
+npx react-native run-android
+
+
+🧪 Testing
+
+
+Unit Testing: JUnit 5
+
+
+Test Database: H2 (In-memory)
+
+
+Validation: API validation and error response handling
+
+
 
 📊 Future Enhancements
 
-Leave balance auto-reset yearly
 
-Email notifications
+ Email notifications for leave approval/rejection
 
-Dashboard with charts
 
-Public holidays integration
+ Dashboard with graphical leave analytics
 
-Export reports to PDF/Excel
 
-🤝 Contributing
+ Public holiday calendar integration
 
-Contributions are welcome!
-Feel free to fork the repository and submit a pull request.
+
+ Export reports as PDF / Excel
 
 📄 License
-
 This project is licensed under the MIT License.
 
-🙌 Author
+## 🙌 Author
 
-Your Name
-GitHub: [[YashTanna-APL]](https://github.com/YashTanna-APL)
-
+**Yash Tanna**  
+GitHub: [@YashTanna-APL](https://github.com/YashTanna-APL)
