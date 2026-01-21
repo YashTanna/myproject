@@ -4,6 +4,7 @@ import com.Backend.Management.App.configurer.Mapper;
 import com.Backend.Management.App.dto.CreateLeaveApprovalDto;
 import com.Backend.Management.App.dto.LeaveApprovalDto;
 import com.Backend.Management.App.dto.MonthlyLeaveReportDto;
+import com.Backend.Management.App.exception.BadRequestException;
 import com.Backend.Management.App.exception.EmployeeNotFoundException;
 import com.Backend.Management.App.exception.LeaveRequestNotFoundException;
 import com.Backend.Management.App.model.*;
@@ -15,8 +16,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import com.Backend.Management.App.exception.BadRequestException;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
@@ -40,6 +41,79 @@ public class LeaveApprovalService {
         this.service = service;
     }
 
+//    @Transactional
+//    public LeaveApprovalDto approveLeaveByHOD(CreateLeaveApprovalDto dto, Authentication auth) throws BadRequestException {
+//
+//        log.error("ENTERED approveByHOD");
+//
+//        LeaveRequest request = lrepo.findByLeaveRequestId(dto.getLeaveRequestId());
+//        if (request == null) {
+//            throw new LeaveRequestNotFoundException(dto.getLeaveRequestId());
+//        }
+//
+//        if (request.getStatus() != LeaveStatus.HOD_PENDING) {
+//            throw new BadRequestException("Only HOD pending request can be processed by HOD");
+//        }
+//
+//        if (request.getFromDate().isAfter(dto.getApprovedFrom()) ||
+//                request.getToDate().isBefore(dto.getApprovedTo())) {
+//            throw new BadRequestException("Approved dates must be within requested dates");
+//        }
+//
+//        int calculatedDays = (int) ChronoUnit.DAYS.between(dto.getApprovedFrom(), dto.getApprovedTo());
+//
+//        if (dto.getApprovedDays() < 0) {
+//            throw new com.Backend.Management.App.exception.BadRequestException("Approved day must be greater than 0");
+//        }
+//
+//        int approvedDays = (int) ChronoUnit.DAYS.between(dto.getApprovedFrom(), dto.getApprovedTo()) + 1;
+//
+//        dto.setApprovedDays(approvedDays);
+//
+//        Employee approver = erepo.findByEmail(auth.getName()).orElseThrow(() -> new EmployeeNotFoundException(auth.getName()));
+//
+//        if (!approver.hasRole(Role.HOD)) {
+//            throw new com.Backend.Management.App.exception.BadRequestException("Only HOD can approve this request.");
+//        }
+//
+//        System.out.println("Requested Employee : " + request.getEmployee().getDepartment());
+//        System.out.println("Approval Employee : " + approver.getDepartment());
+//        if (!approver.getDepartment().equals(request.getEmployee().getDepartment())) {
+//            throw new BadRequestException("HOD from another department can not proceed the Leave Request.");
+//        }
+//
+//        if (dto.isRejected() && dto.getApprovedDays() > 0) {
+//            throw new BadRequestException("Rejected leave cannot have approved days");
+//        }
+//
+//        LeaveApproval approval = new LeaveApproval();
+//        approval.setLeaveRequest(request);
+//        approval.setApprover(approver);
+//        approval.setApprovedAt(LocalDateTime.now());
+//        approval.setApprovedFrom(dto.getApprovedFrom());
+//        approval.setApprovedTo(dto.getApprovedTo());
+//        approval.setApprovedDays(approvedDays);
+//        approval.setRejected(dto.isRejected());
+//        approval.setComment(dto.getComment());
+//
+//        if (dto.isRejected()) {
+//            request.setStatus(LeaveStatus.HOD_REJECTED);
+//            approval.setResultingStatus(LeaveStatus.HOD_REJECTED);
+//        } else if (dto.getApprovedDays() == request.getRequestedDays()) {
+//            request.setStatus(LeaveStatus.HOD_APPROVED);
+//            approval.setResultingStatus(LeaveStatus.HOD_APPROVED);
+//        } else {
+//            request.setStatus(LeaveStatus.HOD_PARTIALLY_APPROVED);
+//            approval.setResultingStatus(LeaveStatus.HOD_PARTIALLY_APPROVED);
+//        }
+//
+//        request.addApproval(approval);
+//        repo.save(approval);
+//        lrepo.save(request);
+//
+//        return Mapper.LeaveApprovalToDto(approval);
+//    }
+
     @Transactional
     public LeaveApprovalDto approveLeaveByHOD(CreateLeaveApprovalDto dto, Authentication auth) throws BadRequestException {
 
@@ -54,36 +128,59 @@ public class LeaveApprovalService {
             throw new BadRequestException("Only HOD pending request can be processed by HOD");
         }
 
+        Employee approver = erepo.findByEmail(auth.getName())
+                .orElseThrow(() -> new EmployeeNotFoundException(auth.getName()));
+
+        if (!approver.hasRole(Role.HOD)) {
+            throw new BadRequestException("Only HOD can approve this request.");
+        }
+
+        System.out.println("Requested Employee : " + request.getEmployee().getDepartment());
+        System.out.println("Approval Employee : " + approver.getDepartment());
+        if (!approver.getDepartment().equals(request.getEmployee().getDepartment())) {
+            throw new BadRequestException("HOD from another department can not proceed the Leave Request.");
+        }
+
+    /* =========================
+       ✅ FIX: HANDLE REJECTION FIRST
+       ========================= */
+        if (dto.isRejected()) {
+
+            LeaveApproval approval = new LeaveApproval();
+            approval.setLeaveRequest(request);
+            approval.setApprover(approver);
+            approval.setApprovedAt(LocalDateTime.now());
+            approval.setRejected(true);
+            approval.setComment(dto.getComment());
+
+            request.setStatus(LeaveStatus.HOD_REJECTED);
+            approval.setResultingStatus(LeaveStatus.HOD_REJECTED);
+
+            request.addApproval(approval);
+            repo.save(approval);
+            lrepo.save(request);
+
+            return Mapper.LeaveApprovalToDto(approval);
+        }
+
+    /* =========================
+       APPROVAL FLOW (UNCHANGED)
+       ========================= */
+
         if (request.getFromDate().isAfter(dto.getApprovedFrom()) ||
                 request.getToDate().isBefore(dto.getApprovedTo())) {
             throw new BadRequestException("Approved dates must be within requested dates");
         }
 
-        int calculatedDays = (int) ChronoUnit.DAYS.between(dto.getApprovedFrom(),dto.getApprovedTo());
+        int calculatedDays = (int) ChronoUnit.DAYS.between(dto.getApprovedFrom(), dto.getApprovedTo());
 
-        if(dto.getApprovedDays() < 0){
-            throw new com.Backend.Management.App.exception.BadRequestException("Approved day must be less than 0");
+        if (dto.getApprovedDays() < 0) {
+            throw new BadRequestException("Approved day must be greater than 0");
         }
 
-        int approvedDays = (int) ChronoUnit.DAYS.between(dto.getApprovedFrom(),dto.getApprovedTo()) + 1;
+        int approvedDays = (int) ChronoUnit.DAYS.between(dto.getApprovedFrom(), dto.getApprovedTo()) + 1;
 
         dto.setApprovedDays(approvedDays);
-
-        Employee approver = erepo.findByEmail(auth.getName()).orElseThrow(() -> new EmployeeNotFoundException(auth.getName()));
-
-        if(!approver.hasRole(Role.HOD)){
-            throw new com.Backend.Management.App.exception.BadRequestException("Only HOD can approve this request.");
-        }
-
-        System.out.println("Requested Employee : "+request.getEmployee().getDepartment());
-        System.out.println("Approval Employee : "+approver.getDepartment());
-        if(!approver.getDepartment().equals(request.getEmployee().getDepartment())){
-            throw new BadRequestException("HOD from another department can not proceed the Leave Request.");
-        }
-
-        if (dto.isRejected() && dto.getApprovedDays() > 0) {
-            throw new BadRequestException("Rejected leave cannot have approved days");
-        }
 
         LeaveApproval approval = new LeaveApproval();
         approval.setLeaveRequest(request);
@@ -92,13 +189,10 @@ public class LeaveApprovalService {
         approval.setApprovedFrom(dto.getApprovedFrom());
         approval.setApprovedTo(dto.getApprovedTo());
         approval.setApprovedDays(approvedDays);
-        approval.setRejected(dto.isRejected());
+        approval.setRejected(false);
         approval.setComment(dto.getComment());
 
-        if (dto.isRejected()) {
-            request.setStatus(LeaveStatus.HOD_REJECTED);
-            approval.setResultingStatus(LeaveStatus.HOD_REJECTED);
-        } else if (dto.getApprovedDays() == request.getRequestedDays()) {
+        if (dto.getApprovedDays() == request.getRequestedDays()) {
             request.setStatus(LeaveStatus.HOD_APPROVED);
             approval.setResultingStatus(LeaveStatus.HOD_APPROVED);
         } else {
@@ -113,8 +207,9 @@ public class LeaveApprovalService {
         return Mapper.LeaveApprovalToDto(approval);
     }
 
+
     @Transactional
-    public LeaveApprovalDto approveLeaveByHR(CreateLeaveApprovalDto dto,Authentication auth) throws BadRequestException {
+    public LeaveApprovalDto approveLeaveByHR(CreateLeaveApprovalDto dto, Authentication auth) throws BadRequestException {
 
         LeaveRequest request = lrepo.findById(dto.getLeaveRequestId())
                 .orElseThrow(() -> new LeaveRequestNotFoundException(dto.getLeaveRequestId()));
@@ -126,7 +221,7 @@ public class LeaveApprovalService {
 
         Employee approver = erepo.findByEmail(auth.getName()).orElseThrow(() -> new EmployeeNotFoundException(auth.getName()));
 
-        if(!approver.hasRole(Role.HR)){
+        if (!approver.hasRole(Role.HR)) {
             throw new com.Backend.Management.App.exception.BadRequestException("Only HOD can approve this request.");
         }
 
@@ -165,10 +260,10 @@ public class LeaveApprovalService {
         request.addApproval(approval);
         repo.save(approval);
 
-        if(!dto.isRejected()){
+        if (!dto.isRejected()) {
             request.setApprovedDays(hodApproval.getApprovedDays());
-            try{
-                service.processLeaveDeduction(approval,request,2026);
+            try {
+                service.processLeaveDeduction(approval, request, LocalDate.now().getYear());
             } catch (Exception e) {
                 e.printStackTrace();
                 throw e;
@@ -181,8 +276,8 @@ public class LeaveApprovalService {
         return Mapper.LeaveApprovalToDto(approval);
     }
 
-    public List<MonthlyLeaveReportDto> getMonthlyReport(int month,int year){
-        return repo.getMonthlyLeaveReport(month,year);
+    public List<MonthlyLeaveReportDto> getMonthlyReport(int month, int year) {
+        return repo.getMonthlyLeaveReport(month, year);
     }
 
 }
