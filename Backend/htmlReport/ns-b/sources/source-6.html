@@ -1,0 +1,109 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > EmployeeLeaveBalanceRepository</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">com.Backend.Management.App.repository</a>
+</div>
+
+<h1>Coverage Summary for Class: EmployeeLeaveBalanceRepository (com.Backend.Management.App.repository)</h1>
+
+<table class="coverageStats">
+
+<tr>
+  <th class="name">Class</th>
+</tr>
+  <tr>
+    <td class="name">EmployeeLeaveBalanceRepository$MockitoMock$3QpQtToS</td>
+  </tr>
+  <tr>
+    <td class="name">EmployeeLeaveBalanceRepository$MockitoMock$3QpQtToS$auxiliary$MbOS86lk</td>
+  </tr>
+  <tr>
+    <td class="name">EmployeeLeaveBalanceRepository$MockitoMock$3QpQtToS$auxiliary$Q41VDzJ2</td>
+  </tr>
+<tr>
+  <td class="name"><strong>Total</strong></td>
+</tr>
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package com.Backend.Management.App.repository;
+&nbsp;
+&nbsp;import com.Backend.Management.App.model.EmployeeLeaveBalance;
+&nbsp;import com.Backend.Management.App.model.LeaveType;
+&nbsp;import org.springframework.data.jpa.repository.JpaRepository;
+&nbsp;import org.springframework.data.jpa.repository.Query;
+&nbsp;import org.springframework.data.repository.query.Param;
+&nbsp;
+&nbsp;import java.util.List;
+&nbsp;import java.util.Optional;
+&nbsp;
+&nbsp;public interface EmployeeLeaveBalanceRepository extends JpaRepository&lt;EmployeeLeaveBalance,Long&gt; {
+&nbsp;
+&nbsp;    List&lt;EmployeeLeaveBalance&gt; findAllByEmployee_Id(Long id);
+&nbsp;
+&nbsp;    Optional&lt;EmployeeLeaveBalance&gt; findByLeaveTypeAndEmployeeIdAndYear(LeaveType type,Long empId, int year);
+&nbsp;
+&nbsp;
+&nbsp;    @Query(&quot;&quot;&quot;
+&nbsp;            SELECT COALESCE(SUM(b.allocatedDays - b.usedDays),0)
+&nbsp;            FROM EmployeeLeaveBalance b
+&nbsp;            WHERE b.employee.id = :empId
+&nbsp;            AND b.year = :year
+&nbsp;            AND b.leaveType IN (:paidTypes)
+&nbsp;            &quot;&quot;&quot;)
+&nbsp;    double getRemainingPaidLeave(
+&nbsp;            @Param(&quot;empId&quot;) double empId,
+&nbsp;            @Param(&quot;year&quot;) int year,
+&nbsp;            @Param(&quot;paidTypes&quot;) List&lt;LeaveType&gt; paidTypes
+&nbsp;    );
+&nbsp;
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-01-22 13:19</div>
+</div>
+</body>
+</html>

@@ -43,14 +43,18 @@ class LeaveRequestServiceTest {
     @Nested
     @DisplayName("Create Leave Request")
     class CreateLeave {
+
+        // ---------- SUCCESS CASES ----------
+
         @Test
-        void shouldCreateLeaveRequestSuccessfully() {
+        void shouldCreateFullDayLeaveSuccessfully() {
             Long empId = 1L;
 
             CreateLeaveRequestDto dto = new CreateLeaveRequestDto();
             dto.setFromDate(LocalDate.now().plusDays(1));
             dto.setToDate(LocalDate.now().plusDays(3));
             dto.setLeaveType(LeaveType.CASUAL);
+            dto.setLeaveDuration(LeaveDuration.FULL);
             dto.setReason("Vacation");
 
             Employee employee = new Employee();
@@ -58,14 +62,13 @@ class LeaveRequestServiceTest {
 
             EmployeeLeaveBalance balance = new EmployeeLeaveBalance();
             balance.setAllocatedDays(10);
-            balance.setUsedDays(2);
-
+            balance.setUsedDays(0);
 
             when(leaveRequestRepository.findOverlappingLeaves(anyLong(), any(), any()))
                     .thenReturn(List.of());
 
             when(balanceRepository.findByLeaveTypeAndEmployeeIdAndYear(
-                    LeaveType.CASUAL, empId, 2026))
+                    eq(LeaveType.CASUAL), eq(empId), anyInt()))
                     .thenReturn(Optional.of(balance));
 
             when(employeeRepository.findById(empId))
@@ -82,18 +85,72 @@ class LeaveRequestServiceTest {
         }
 
         @Test
+        void shouldCreateHalfDayLeaveSuccessfully() {
+            Long empId = 1L;
+
+            CreateLeaveRequestDto dto = new CreateLeaveRequestDto();
+            dto.setFromDate(LocalDate.now().plusDays(1));
+            dto.setToDate(LocalDate.now().plusDays(1));
+            dto.setLeaveType(LeaveType.CASUAL);
+            dto.setLeaveDuration(LeaveDuration.HALF);
+            dto.setReason("Personal");
+
+            Employee employee = new Employee();
+            employee.setId(empId);
+
+            EmployeeLeaveBalance balance = new EmployeeLeaveBalance();
+            balance.setUsedDays(1.0);
+            balance.setAllocatedDays(2.0);
+
+            when(leaveRequestRepository.findOverlappingLeaves(anyLong(), any(), any()))
+                    .thenReturn(List.of());
+
+            when(balanceRepository.findByLeaveTypeAndEmployeeIdAndYear(
+                    eq(LeaveType.CASUAL), eq(empId), anyInt()))
+                    .thenReturn(Optional.of(balance));
+
+            when(employeeRepository.findById(empId))
+                    .thenReturn(Optional.of(employee));
+
+            when(leaveRequestRepository.save(any(LeaveRequest.class)))
+                    .thenAnswer(invocation -> invocation.getArgument(0));
+
+            LeaveRequestDto result =
+                    leaveRequestService.createLeaveRequest(empId, dto);
+
+            assertNotNull(result);
+            verify(leaveRequestRepository).save(any(LeaveRequest.class));
+        }
+
+        // ---------- VALIDATION FAILURES ----------
+
+        @Test
         void shouldThrowException_whenDatesAreNull() {
             CreateLeaveRequestDto dto = new CreateLeaveRequestDto();
+            dto.setLeaveDuration(LeaveDuration.FULL);
 
             assertThrows(BusinessException.class, () ->
                     leaveRequestService.createLeaveRequest(1L, dto));
         }
 
         @Test
-        void shouldThrowException_whenFromDateAfterToDate() {
+        void shouldThrowException_whenLeaveDurationMissing() {
+            CreateLeaveRequestDto dto = new CreateLeaveRequestDto();
+            dto.setFromDate(LocalDate.now().plusDays(1));
+            dto.setToDate(LocalDate.now().plusDays(1));
+            dto.setLeaveType(LeaveType.CASUAL);
+
+            assertThrows(BusinessException.class, () ->
+                    leaveRequestService.createLeaveRequest(1L, dto));
+        }
+
+        @Test
+        void shouldThrowException_whenFromDateAfterToDate_forFullDay() {
             CreateLeaveRequestDto dto = new CreateLeaveRequestDto();
             dto.setFromDate(LocalDate.now().plusDays(5));
             dto.setToDate(LocalDate.now().plusDays(1));
+            dto.setLeaveType(LeaveType.CASUAL);
+            dto.setLeaveDuration(LeaveDuration.FULL);
 
             assertThrows(BusinessException.class, () ->
                     leaveRequestService.createLeaveRequest(1L, dto));
@@ -104,6 +161,8 @@ class LeaveRequestServiceTest {
             CreateLeaveRequestDto dto = new CreateLeaveRequestDto();
             dto.setFromDate(LocalDate.now().minusDays(1));
             dto.setToDate(LocalDate.now().plusDays(1));
+            dto.setLeaveType(LeaveType.CASUAL);
+            dto.setLeaveDuration(LeaveDuration.FULL);
 
             assertThrows(BusinessException.class, () ->
                     leaveRequestService.createLeaveRequest(1L, dto));
@@ -114,6 +173,8 @@ class LeaveRequestServiceTest {
             CreateLeaveRequestDto dto = new CreateLeaveRequestDto();
             dto.setFromDate(LocalDate.now().plusDays(1));
             dto.setToDate(LocalDate.now().plusDays(2));
+            dto.setLeaveType(LeaveType.CASUAL);
+            dto.setLeaveDuration(LeaveDuration.FULL);
 
             when(leaveRequestRepository.findOverlappingLeaves(anyLong(), any(), any()))
                     .thenReturn(List.of(new LeaveRequest()));
@@ -123,15 +184,16 @@ class LeaveRequestServiceTest {
         }
 
         @Test
-        void shouldThrowException_whenBalanceInsufficient() {
+        void shouldThrowException_whenBalanceInsufficient_forFullDay() {
             CreateLeaveRequestDto dto = new CreateLeaveRequestDto();
             dto.setFromDate(LocalDate.now().plusDays(1));
-            dto.setToDate(LocalDate.now().plusDays(5));
+            dto.setToDate(LocalDate.now().plusDays(3));
             dto.setLeaveType(LeaveType.CASUAL);
+            dto.setLeaveDuration(LeaveDuration.FULL);
 
             EmployeeLeaveBalance balance = new EmployeeLeaveBalance();
             balance.setAllocatedDays(10);
-            balance.setUsedDays(8);
+            balance.setUsedDays(1);
 
             when(leaveRequestRepository.findOverlappingLeaves(anyLong(), any(), any()))
                     .thenReturn(List.of());
@@ -142,7 +204,42 @@ class LeaveRequestServiceTest {
             assertThrows(BusinessException.class, () ->
                     leaveRequestService.createLeaveRequest(1L, dto));
         }
+
+        @Test
+        void shouldThrowException_whenBalanceInsufficient_forHalfDay() {
+            CreateLeaveRequestDto dto = new CreateLeaveRequestDto();
+            dto.setFromDate(LocalDate.now().plusDays(1));
+            dto.setToDate(LocalDate.now().plusDays(1));
+            dto.setLeaveType(LeaveType.CASUAL);
+            dto.setLeaveDuration(LeaveDuration.HALF);
+
+            EmployeeLeaveBalance balance = new EmployeeLeaveBalance();
+            balance.setAllocatedDays(10);
+            balance.setUsedDays(10);
+
+            when(leaveRequestRepository.findOverlappingLeaves(anyLong(), any(), any()))
+                    .thenReturn(List.of());
+
+            when(balanceRepository.findByLeaveTypeAndEmployeeIdAndYear(any(), anyLong(), anyInt()))
+                    .thenReturn(Optional.of(balance));
+
+            assertThrows(BusinessException.class, () ->
+                    leaveRequestService.createLeaveRequest(1L, dto));
+        }
+
+        @Test
+        void shouldThrowException_whenHalfDayWithMultipleDays() {
+            CreateLeaveRequestDto dto = new CreateLeaveRequestDto();
+            dto.setFromDate(LocalDate.now().plusDays(1));
+            dto.setToDate(LocalDate.now().plusDays(2));
+            dto.setLeaveType(LeaveType.CASUAL);
+            dto.setLeaveDuration(LeaveDuration.HALF);
+
+            assertThrows(BusinessException.class, () ->
+                    leaveRequestService.createLeaveRequest(1L, dto));
+        }
     }
+
 
     @Nested
     @DisplayName("Cancel Leave Request")

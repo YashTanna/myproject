@@ -56,6 +56,14 @@ Current scope:     <a href="../../index.html">all classes</a>
 </td>
 <td class="coverageStat">
   <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (2/2)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
     50%
   </span>
   <span class="absValue">
@@ -64,18 +72,10 @@ Current scope:     <a href="../../index.html">all classes</a>
 </td>
 <td class="coverageStat">
   <span class="percent">
-    0%
+    81.2%
   </span>
   <span class="absValue">
-    (0/2)
-  </span>
-</td>
-<td class="coverageStat">
-  <span class="percent">
-    6.2%
-  </span>
-  <span class="absValue">
-    (1/16)
+    (13/16)
   </span>
 </td>
 </tr>
@@ -107,21 +107,21 @@ Current scope:     <a href="../../index.html">all classes</a>
 &nbsp;    public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain)
 &nbsp;            throws IOException, ServletException {
 &nbsp;
-<b class="nc">&nbsp;        HttpServletRequest httpRequest = (HttpServletRequest) request;</b>
-<b class="nc">&nbsp;        HttpServletResponse httpResponse = (HttpServletResponse) response;</b>
+<b class="fc">&nbsp;        HttpServletRequest httpRequest = (HttpServletRequest) request;</b>
+<b class="fc">&nbsp;        HttpServletResponse httpResponse = (HttpServletResponse) response;</b>
 &nbsp;
-<b class="nc">&nbsp;        System.out.println(&quot;\n========== REQUEST START ==========&quot;);</b>
-<b class="nc">&nbsp;        System.out.println(&quot;URI: &quot; + httpRequest.getRequestURI());</b>
-<b class="nc">&nbsp;        System.out.println(&quot;Method: &quot; + httpRequest.getMethod());</b>
+<b class="fc">&nbsp;        System.out.println(&quot;\n========== REQUEST START ==========&quot;);</b>
+<b class="fc">&nbsp;        System.out.println(&quot;URI: &quot; + httpRequest.getRequestURI());</b>
+<b class="fc">&nbsp;        System.out.println(&quot;Method: &quot; + httpRequest.getMethod());</b>
 &nbsp;
-<b class="nc">&nbsp;        Authentication auth = SecurityContextHolder.getContext().getAuthentication();</b>
-<b class="nc">&nbsp;        if (auth != null) {</b>
-<b class="nc">&nbsp;            System.out.println(&quot;Auth before chain: &quot; + auth.getName());</b>
-<b class="nc">&nbsp;            System.out.println(&quot;Authorities before chain: &quot; + auth.getAuthorities());</b>
+<b class="fc">&nbsp;        Authentication auth = SecurityContextHolder.getContext().getAuthentication();</b>
+<b class="pc">&nbsp;        if (auth != null) {</b>
+<b class="fc">&nbsp;            System.out.println(&quot;Auth before chain: &quot; + auth.getName());</b>
+<b class="fc">&nbsp;            System.out.println(&quot;Authorities before chain: &quot; + auth.getAuthorities());</b>
 &nbsp;        }
 &nbsp;
 &nbsp;        try {
-<b class="nc">&nbsp;            chain.doFilter(request, response);</b>
+<b class="fc">&nbsp;            chain.doFilter(request, response);</b>
 &nbsp;        } catch (Exception e) {
 <b class="nc">&nbsp;            System.out.println(&quot;EXCEPTION in filter chain: &quot; + e.getClass().getName());</b>
 <b class="nc">&nbsp;            System.out.println(&quot;Message: &quot; + e.getMessage());</b>
@@ -129,8 +129,8 @@ Current scope:     <a href="../../index.html">all classes</a>
 &nbsp;            throw e;
 &nbsp;        }
 &nbsp;
-<b class="nc">&nbsp;        System.out.println(&quot;Response Status: &quot; + httpResponse.getStatus());</b>
-<b class="nc">&nbsp;        System.out.println(&quot;========== REQUEST END ==========\n&quot;);</b>
+<b class="fc">&nbsp;        System.out.println(&quot;Response Status: &quot; + httpResponse.getStatus());</b>
+<b class="fc">&nbsp;        System.out.println(&quot;========== REQUEST END ==========\n&quot;);</b>
 &nbsp;    }
 &nbsp;}
 </code>
@@ -156,7 +156,7 @@ Current scope:     <a href="../../index.html">all classes</a>
 
 <div class="footer">
     
-    <div style="float:right;">generated on 2025-12-30 15:43</div>
+    <div style="float:right;">generated on 2026-01-22 13:19</div>
 </div>
 </body>
 </html>

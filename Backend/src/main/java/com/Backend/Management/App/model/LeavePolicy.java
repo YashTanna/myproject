@@ -6,6 +6,7 @@ import jakarta.persistence.*;
 @Table(name = "leave_policies", uniqueConstraints = {
         @UniqueConstraint(columnNames = {"leave_type"})
 })
+
 public class LeavePolicy {
 
     @Id
@@ -22,7 +23,8 @@ public class LeavePolicy {
     @Column(nullable = false)
     private double defaultDaysPerYear;
 
-    public LeavePolicy() {}
+    public LeavePolicy() {
+    }
 
     public LeavePolicy(Long id, LeaveType leaveType, boolean paid, double defaultDaysPerYear) {
         this.id = id;

@@ -25,9 +25,12 @@ Current scope:     <a href="../../index.html">all classes</a>
 <h1>Coverage Summary for Class: LeaveRequestService (com.Backend.Management.App.service)</h1>
 
 <table class="coverageStats">
-
 <tr>
   <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Class, %
+</th>
 <th class="coverageStat 
 ">
   Method, %
@@ -45,59 +48,38 @@ Current scope:     <a href="../../index.html">all classes</a>
   <td class="name">LeaveRequestService</td>
 <td class="coverageStat">
   <span class="percent">
-    28.6%
+    100%
   </span>
   <span class="absValue">
-    (2/7)
+    (1/1)
   </span>
 </td>
 <td class="coverageStat">
   <span class="percent">
-    18.8%
+    57.1%
   </span>
   <span class="absValue">
-    (6/32)
+    (4/7)
   </span>
 </td>
 <td class="coverageStat">
   <span class="percent">
-    37.5%
+    62.5%
   </span>
   <span class="absValue">
-    (27/72)
+    (20/32)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    68.1%
+  </span>
+  <span class="absValue">
+    (49/72)
   </span>
 </td>
 </tr>
-  <tr>
-    <td class="name">LeaveRequestService$$SpringCGLIB$$0</td>
-  </tr>
-<tr>
-  <td class="name"><strong>Total</strong></td>
-<td class="coverageStat">
-  <span class="percent">
-    28.6%
-  </span>
-  <span class="absValue">
-    (2/7)
-  </span>
-</td>
-<td class="coverageStat">
-  <span class="percent">
-    18.8%
-  </span>
-  <span class="absValue">
-    (6/32)
-  </span>
-</td>
-<td class="coverageStat">
-  <span class="percent">
-    37.5%
-  </span>
-  <span class="absValue">
-    (27/72)
-  </span>
-</td>
-</tr>
+
 </table>
 
 <br/>
@@ -109,13 +91,12 @@ Current scope:     <a href="../../index.html">all classes</a>
 &nbsp;
 &nbsp;import com.Backend.Management.App.configurer.Mapper;
 &nbsp;import com.Backend.Management.App.dto.CreateLeaveRequestDto;
-&nbsp;import com.Backend.Management.App.dto.LeaveRequestDto;;
+&nbsp;import com.Backend.Management.App.dto.LeaveRequestDto;
 &nbsp;import com.Backend.Management.App.exception.*;
 &nbsp;import com.Backend.Management.App.model.*;
 &nbsp;import com.Backend.Management.App.repository.EmployeeLeaveBalanceRepository;
 &nbsp;import com.Backend.Management.App.repository.EmployeeRepository;
 &nbsp;import com.Backend.Management.App.repository.LeaveRequestRepository;
-&nbsp;
 &nbsp;import org.springframework.security.core.Authentication;
 &nbsp;import org.springframework.stereotype.Service;
 &nbsp;import org.springframework.transaction.annotation.Transactional;
@@ -143,128 +124,80 @@ Current scope:     <a href="../../index.html">all classes</a>
 <b class="fc">&nbsp;        this.balanceRepo = balanceRepo;</b>
 &nbsp;    }
 &nbsp;
-&nbsp;//    public LeaveRequestDto createLeaveRequest(Long empId, CreateLeaveRequestDto leaveDto) throws BadRequestException {
-&nbsp;//
-&nbsp;//        LocalDate today = LocalDate.now();
-&nbsp;//
-&nbsp;//        List&lt;LeaveRequest&gt; overlapLeaves = repo.findOverlappingLeaves(empId,leaveDto.getFromDate(),leaveDto.getToDate());
-&nbsp;//
-&nbsp;//        if(!overlapLeaves.isEmpty()){
-&nbsp;//            throw new BadRequestException(&quot;You already have leave overlapping with this period.&quot;);
-&nbsp;//        }
-&nbsp;//
-&nbsp;//        if(leaveDto.getFromDate().isAfter(leaveDto.getToDate())){
-&nbsp;//            throw new BadRequestException(&quot;Invalid Leave start or end date.&quot;);
-&nbsp;//        }
-&nbsp;//
-&nbsp;//        if(leaveDto.getFromDate().isBefore(today)){
-&nbsp;//            throw new BadRequestException(&quot;Can not create leave for past Dates.&quot;);
-&nbsp;//        }
-&nbsp;//
-&nbsp;//        LeaveRequest req = new LeaveRequest();
-&nbsp;//
-&nbsp;//        req.setRequestedDays(
-&nbsp;//                ChronoUnit.DAYS.between(leaveDto.getFromDate(),leaveDto.getToDate()) + 1
-&nbsp;////                ChronoUnit.DAYS.between(req.getFromDate(),req.getToDate()) + 1
-&nbsp;//        );
-&nbsp;//
-&nbsp;//        EmployeeLeaveBalance balance = balanceRepo.findByLeaveTypeAndEmployee_id(leaveDto.getLeaveType(),empId).orElseThrow(() -&gt; new BalanceNotFoundException(empId,leaveDto.getLeaveType()));
-&nbsp;//        if(balance.getRemainingDays()&lt; req.getRequestedDays()){
-&nbsp;//            throw new BadRequestException(&quot;Insufficient Leave Balance&quot;);
-&nbsp;//        }
-&nbsp;//
-&nbsp;//
-&nbsp;//
-&nbsp;//        req.setLeaveType(leaveDto.getLeaveType());
-&nbsp;//        req.setFromDate(leaveDto.getFromDate());
-&nbsp;//        req.setToDate(leaveDto.getToDate());
-&nbsp;//        req.setReason(leaveDto.getReason());
-&nbsp;//        req.setRequestedAt(LocalDateTime.now());
-&nbsp;//
-&nbsp;//        Employee emp = empRepo.findById(empId).orElseThrow(() -&gt; new EmployeeNotFoundException(empId));
-&nbsp;//        req.setEmployee(emp);
-&nbsp;//
-&nbsp;//        req.setStatus(LeaveStatus.HOD_PENDING);
-&nbsp;//
-&nbsp;//
-&nbsp;//        repo.save(req);
-&nbsp;//
-&nbsp;//        return Mapper.leaveRequestToDto(req);
-&nbsp;//    }
 &nbsp;
-&nbsp;public LeaveRequestDto createLeaveRequest(Long empId, CreateLeaveRequestDto leaveDto) throws BadRequestException {
+&nbsp;    public LeaveRequestDto createLeaveRequest(Long empId, CreateLeaveRequestDto leaveDto) throws BadRequestException {
 &nbsp;
-&nbsp;    // 1. Validate input dates immediately
-<b class="pc">&nbsp;    if (leaveDto.getFromDate() == null || leaveDto.getToDate() == null) {</b>
-<b class="nc">&nbsp;        throw new BusinessException(&quot;Dates cannot be null.&quot;);</b>
+&nbsp;        // 1. Validate input dates immediately
+<b class="pc">&nbsp;        if (leaveDto.getFromDate() == null || leaveDto.getToDate() == null) {</b>
+<b class="fc">&nbsp;            throw new BusinessException(&quot;Dates cannot be null.&quot;);</b>
+&nbsp;        }
+&nbsp;
+<b class="fc">&nbsp;        LocalDate today = LocalDate.now();</b>
+&nbsp;
+<b class="fc">&nbsp;        if (leaveDto.getFromDate().isAfter(leaveDto.getToDate())) {</b>
+<b class="fc">&nbsp;            throw new BusinessException(&quot;Invalid Leave start or end date.&quot;);</b>
+&nbsp;        }
+&nbsp;
+<b class="fc">&nbsp;        if (leaveDto.getFromDate().isBefore(today)) {</b>
+<b class="fc">&nbsp;            throw new BusinessException(&quot;Cannot create leave for past dates.&quot;);</b>
+&nbsp;        }
+&nbsp;
+&nbsp;        // 2. Overlap Check
+<b class="fc">&nbsp;        List&lt;LeaveRequest&gt; overlapLeaves = repo.findOverlappingLeaves(empId, leaveDto.getFromDate(), leaveDto.getToDate());</b>
+<b class="fc">&nbsp;        if (!overlapLeaves.isEmpty()) {</b>
+<b class="fc">&nbsp;            throw new BusinessException(&quot;You already have leave overlapping with this period.&quot;);</b>
+&nbsp;        }
+&nbsp;
+&nbsp;        // 3. Balance Check
+&nbsp;        // Get balance or throw a clear error
+<b class="fc">&nbsp;        EmployeeLeaveBalance balance = balanceRepo.findByLeaveTypeAndEmployeeIdAndYear(leaveDto.getLeaveType(), empId, 2026)</b>
+<b class="fc">&nbsp;                .orElseThrow(() -&gt; new BusinessException(&quot;No leave balance record found for &quot; + leaveDto.getLeaveType()));</b>
+&nbsp;
+<b class="fc">&nbsp;        long requestedDays = ChronoUnit.DAYS.between(leaveDto.getFromDate(), leaveDto.getToDate()) + 1;</b>
+&nbsp;
+<b class="fc">&nbsp;        if (balance.getRemainingDays() &lt; requestedDays) {</b>
+<b class="fc">&nbsp;            throw new BusinessException(&quot;Insufficient Leave Balance. Available: &quot; + balance.getRemainingDays());</b>
+&nbsp;        }
+&nbsp;
+&nbsp;        // 4. Persistence
+<b class="fc">&nbsp;        Employee emp = empRepo.findById(empId)</b>
+<b class="fc">&nbsp;                .orElseThrow(() -&gt; new BusinessException(&quot;Employee not found with ID: &quot; + empId));</b>
+&nbsp;
+<b class="fc">&nbsp;        LeaveRequest req = new LeaveRequest();</b>
+<b class="fc">&nbsp;        req.setEmployee(emp);</b>
+<b class="fc">&nbsp;        req.setLeaveType(leaveDto.getLeaveType());</b>
+<b class="fc">&nbsp;        req.setFromDate(leaveDto.getFromDate());</b>
+<b class="fc">&nbsp;        req.setToDate(leaveDto.getToDate());</b>
+<b class="fc">&nbsp;        req.setReason(leaveDto.getReason());</b>
+<b class="fc">&nbsp;        req.setRequestedDays(requestedDays);</b>
+<b class="fc">&nbsp;        req.setRequestedAt(LocalDateTime.now());</b>
+<b class="fc">&nbsp;        req.setStatus(LeaveStatus.HOD_PENDING);</b>
+&nbsp;
+<b class="fc">&nbsp;        LeaveRequest savedReq = repo.save(req);</b>
+&nbsp;
+<b class="fc">&nbsp;        return Mapper.leaveRequestToDto(savedReq);</b>
 &nbsp;    }
 &nbsp;
-<b class="fc">&nbsp;    LocalDate today = LocalDate.now();</b>
-&nbsp;
-<b class="pc">&nbsp;    if (leaveDto.getFromDate().isAfter(leaveDto.getToDate())) {</b>
-<b class="nc">&nbsp;        throw new BusinessException(&quot;Invalid Leave start or end date.&quot;);</b>
-&nbsp;    }
-&nbsp;
-<b class="pc">&nbsp;    if (leaveDto.getFromDate().isBefore(today)) {</b>
-<b class="nc">&nbsp;        throw new BusinessException(&quot;Cannot create leave for past dates.&quot;);</b>
-&nbsp;    }
-&nbsp;
-&nbsp;    // 2. Overlap Check
-<b class="fc">&nbsp;    List&lt;LeaveRequest&gt; overlapLeaves = repo.findOverlappingLeaves(empId, leaveDto.getFromDate(), leaveDto.getToDate());</b>
-<b class="pc">&nbsp;    if (!overlapLeaves.isEmpty()) {</b>
-<b class="nc">&nbsp;        throw new BusinessException(&quot;You already have leave overlapping with this period.&quot;);</b>
-&nbsp;    }
-&nbsp;
-&nbsp;    // 3. Balance Check
-&nbsp;    // Get balance or throw a clear error
-<b class="fc">&nbsp;    EmployeeLeaveBalance balance = balanceRepo.findByLeaveTypeAndEmployeeIdAndYear(leaveDto.getLeaveType(),empId,2026)</b>
-<b class="fc">&nbsp;            .orElseThrow(() -&gt; new BusinessException(&quot;No leave balance record found for &quot; + leaveDto.getLeaveType()));</b>
-&nbsp;
-<b class="fc">&nbsp;    long requestedDays = ChronoUnit.DAYS.between(leaveDto.getFromDate(), leaveDto.getToDate()) + 1;</b>
-&nbsp;
-<b class="pc">&nbsp;    if (balance.getRemainingDays() &lt; requestedDays) {</b>
-<b class="nc">&nbsp;        throw new BusinessException(&quot;Insufficient Leave Balance. Available: &quot; + balance.getRemainingDays());</b>
-&nbsp;    }
-&nbsp;
-&nbsp;    // 4. Persistence
-<b class="fc">&nbsp;    Employee emp = empRepo.findById(empId)</b>
-<b class="fc">&nbsp;            .orElseThrow(() -&gt; new BusinessException(&quot;Employee not found with ID: &quot; + empId));</b>
-&nbsp;
-<b class="fc">&nbsp;    LeaveRequest req = new LeaveRequest();</b>
-<b class="fc">&nbsp;    req.setEmployee(emp);</b>
-<b class="fc">&nbsp;    req.setLeaveType(leaveDto.getLeaveType());</b>
-<b class="fc">&nbsp;    req.setFromDate(leaveDto.getFromDate());</b>
-<b class="fc">&nbsp;    req.setToDate(leaveDto.getToDate());</b>
-<b class="fc">&nbsp;    req.setReason(leaveDto.getReason());</b>
-<b class="fc">&nbsp;    req.setRequestedDays(requestedDays);</b>
-<b class="fc">&nbsp;    req.setRequestedAt(LocalDateTime.now());</b>
-<b class="fc">&nbsp;    req.setStatus(LeaveStatus.HOD_PENDING);</b>
-&nbsp;
-<b class="fc">&nbsp;    LeaveRequest savedReq = repo.save(req);</b>
-&nbsp;
-<b class="fc">&nbsp;    return Mapper.leaveRequestToDto(savedReq);</b>
-&nbsp;}
-&nbsp;
-&nbsp;    public List&lt;LeaveRequestDto&gt; getAllLeaveRequest(Long empId){
+&nbsp;    public List&lt;LeaveRequestDto&gt; getAllLeaveRequest(Long empId) {
 <b class="nc">&nbsp;        return repo.findLeaveWithApprovals(empId).stream().map(Mapper::leaveRequestToDto).toList();</b>
 &nbsp;    }
 &nbsp;
 &nbsp;    @Transactional
 &nbsp;    public LeaveRequestDto cancelLeave(Long id) throws BadRequestException {
-<b class="nc">&nbsp;        LeaveRequest request = repo.findById(id).orElseThrow(() -&gt; new LeaveRequestNotFoundException(id));</b>
+<b class="fc">&nbsp;        LeaveRequest request = repo.findById(id).orElseThrow(() -&gt; new LeaveRequestNotFoundException(id));</b>
 &nbsp;
-<b class="nc">&nbsp;        LocalDate today = LocalDate.now();</b>
+<b class="fc">&nbsp;        LocalDate today = LocalDate.now();</b>
 &nbsp;
-<b class="nc">&nbsp;        if (!request.getFromDate().isAfter(today)) {</b>
-<b class="nc">&nbsp;            throw new BusinessException(&quot;You can only cancel future leaves.&quot;);</b>
+<b class="fc">&nbsp;        if (!request.getFromDate().isAfter(today)) {</b>
+<b class="fc">&nbsp;            throw new BusinessException(&quot;You can only cancel future leaves.&quot;);</b>
 &nbsp;        }
 &nbsp;
-<b class="nc">&nbsp;        List&lt;LeaveApproval&gt; approvalList = request.getApprovals();</b>
+<b class="fc">&nbsp;        List&lt;LeaveApproval&gt; approvalList = request.getApprovals();</b>
 &nbsp;
-<b class="nc">&nbsp;        if(approvalList.isEmpty() || request.getStatus() == LeaveStatus.HOD_APPROVED || request.getStatus() == LeaveStatus.HOD_PARTIALLY_APPROVED){</b>
-<b class="nc">&nbsp;            request.setStatus(LeaveStatus.CANCELLED);</b>
-<b class="nc">&nbsp;            repo.save(request);</b>
-<b class="nc">&nbsp;            return Mapper.leaveRequestToDto(request);</b>
+<b class="pc">&nbsp;        if (approvalList.isEmpty() || request.getStatus() == LeaveStatus.HOD_APPROVED || request.getStatus() == LeaveStatus.HOD_PARTIALLY_APPROVED) {</b>
+<b class="fc">&nbsp;            request.setStatus(LeaveStatus.CANCELLED);</b>
+<b class="fc">&nbsp;            repo.save(request);</b>
+<b class="fc">&nbsp;            return Mapper.leaveRequestToDto(request);</b>
 &nbsp;        }
 &nbsp;
 <b class="nc">&nbsp;        LeaveApproval approval = approvalList.get(approvalList.size() - 1);</b>
@@ -272,16 +205,16 @@ Current scope:     <a href="../../index.html">all classes</a>
 <b class="nc">&nbsp;        Long empId = request.getEmployee().getId();</b>
 <b class="nc">&nbsp;        LeaveType type = request.getLeaveType();</b>
 &nbsp;
-<b class="nc">&nbsp;        EmployeeLeaveBalance balance = balanceRepo.findByLeaveTypeAndEmployeeIdAndYear(type,empId,2026).orElseThrow(() -&gt; new BalanceNotFoundException(empId,type));</b>
+<b class="nc">&nbsp;        EmployeeLeaveBalance balance = balanceRepo.findByLeaveTypeAndEmployeeIdAndYear(type, empId, 2026).orElseThrow(() -&gt; new BalanceNotFoundException(empId, type));</b>
 &nbsp;
-<b class="nc">&nbsp;        if(request.getLeaveType() == LeaveType.UNPAID){</b>
+<b class="nc">&nbsp;        if (request.getLeaveType() == LeaveType.UNPAID) {</b>
 <b class="nc">&nbsp;            balance.setUsedDays(balance.getUsedDays() - approval.getApprovedDays());</b>
-&nbsp;        }else{
-<b class="nc">&nbsp;            if(approval.getApprovedUnpaidDays() == 0){</b>
+&nbsp;        } else {
+<b class="nc">&nbsp;            if (approval.getApprovedUnpaidDays() == 0) {</b>
 <b class="nc">&nbsp;                balance.setUsedDays(balance.getUsedDays() - approval.getApprovedDays());</b>
-&nbsp;            }else{
+&nbsp;            } else {
 <b class="nc">&nbsp;                balance.setUsedDays(balance.getUsedDays() - approval.getApprovedPaidDays());</b>
-<b class="nc">&nbsp;                EmployeeLeaveBalance balanceUnpaid = balanceRepo.findByLeaveTypeAndEmployeeIdAndYear(LeaveType.UNPAID,empId,2026).orElseThrow(() -&gt; new BalanceNotFoundException(empId,LeaveType.UNPAID));</b>
+<b class="nc">&nbsp;                EmployeeLeaveBalance balanceUnpaid = balanceRepo.findByLeaveTypeAndEmployeeIdAndYear(LeaveType.UNPAID, empId, 2026).orElseThrow(() -&gt; new BalanceNotFoundException(empId, LeaveType.UNPAID));</b>
 <b class="nc">&nbsp;                balanceUnpaid.setUsedDays(balanceUnpaid.getUsedDays() - approval.getApprovedUnpaidDays());</b>
 <b class="nc">&nbsp;                balanceRepo.save(balanceUnpaid);</b>
 &nbsp;            }
@@ -294,34 +227,34 @@ Current scope:     <a href="../../index.html">all classes</a>
 &nbsp;    }
 &nbsp;
 &nbsp;    /*
-&nbsp;    * Most probably remove because filtering is happening at client side
-&nbsp;    * */
+&nbsp;     * Most probably remove because filtering is happening at client side
+&nbsp;     * */
 &nbsp;    public List&lt;LeaveRequestDto&gt; getPendingLeaves(String role) throws AccessDeniedException {
-<b class="nc">&nbsp;        if(role == null){</b>
+<b class="pc">&nbsp;        if (role == null) {</b>
 <b class="nc">&nbsp;            throw new BusinessException(&quot;Role must not be null.&quot;);</b>
 &nbsp;        }
 &nbsp;
 &nbsp;        List&lt;LeaveRequest&gt; requests;
 &nbsp;
-<b class="nc">&nbsp;        if( Role.HOD.toString().equals(role)){</b>
-<b class="nc">&nbsp;            requests = repo.findAllPendingLeaveForHOD();</b>
-<b class="nc">&nbsp;        }else if (Role.HR.toString().equals(role)){</b>
-<b class="nc">&nbsp;            requests = repo.findAllPendingLeaveForHR();</b>
+<b class="fc">&nbsp;        if (Role.HOD.toString().equals(role)) {</b>
+<b class="fc">&nbsp;            requests = repo.findAllPendingLeaveForHOD();</b>
+<b class="fc">&nbsp;        } else if (Role.HR.toString().equals(role)) {</b>
+<b class="fc">&nbsp;            requests = repo.findAllPendingLeaveForHR();</b>
 &nbsp;        } else {
-<b class="nc">&nbsp;            throw new BusinessException(&quot;Only HOD or HR can view pending leaves.&quot;);</b>
+<b class="fc">&nbsp;            throw new BusinessException(&quot;Only HOD or HR can view pending leaves.&quot;);</b>
 &nbsp;        }
 &nbsp;
-<b class="nc">&nbsp;        if(requests == null)</b>
+<b class="pc">&nbsp;        if (requests == null)</b>
 <b class="nc">&nbsp;            requests = new ArrayList&lt;LeaveRequest&gt;();</b>
 &nbsp;
-<b class="nc">&nbsp;        return requests.stream().map(Mapper::leaveRequestToDto).toList();</b>
+<b class="fc">&nbsp;        return requests.stream().map(Mapper::leaveRequestToDto).toList();</b>
 &nbsp;    }
 &nbsp;
-&nbsp;    public List&lt;LeaveRequestDto&gt; getAllPendingLeaves(){
+&nbsp;    public List&lt;LeaveRequestDto&gt; getAllPendingLeaves() {
 <b class="nc">&nbsp;        return repo.findAllLeaves().stream().map(Mapper::leaveRequestToDto).toList();</b>
 &nbsp;    }
 &nbsp;
-&nbsp;    public List&lt;LeaveRequestDto&gt; getHodLeaveByDepartment(Authentication auth){
+&nbsp;    public List&lt;LeaveRequestDto&gt; getHodLeaveByDepartment(Authentication auth) {
 <b class="nc">&nbsp;        String email = auth.getName();</b>
 <b class="nc">&nbsp;        Employee employee = empRepo.findByEmail(email).orElseThrow(() -&gt; new EmployeeNotFoundException(email));</b>
 <b class="nc">&nbsp;        return repo.findAllLeavesForHod(employee.getDepartment()).stream().map(Mapper::leaveRequestToDto).toList();</b>
@@ -352,7 +285,7 @@ Current scope:     <a href="../../index.html">all classes</a>
 
 <div class="footer">
     
-    <div style="float:right;">generated on 2025-12-30 15:43</div>
+    <div style="float:right;">generated on 2026-01-22 13:19</div>
 </div>
 </body>
 </html>

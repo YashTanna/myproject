@@ -97,23 +97,23 @@ Current scope:     <a href="../../index.html">all classes</a>
 &nbsp;import org.springframework.boot.autoconfigure.SpringBootApplication;
 &nbsp;import org.springframework.context.annotation.Bean;
 &nbsp;import org.springframework.scheduling.annotation.EnableScheduling;
-&nbsp;import org.springframework.security.config.annotation.method.configuration.EnableGlobalMethodSecurity;
-&nbsp;import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 &nbsp;import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 &nbsp;
 &nbsp;@SpringBootApplication
 &nbsp;@EnableScheduling
-&nbsp;//@EnableGlobalMethodSecurity
-&nbsp;//@EnableMethodSecurity(prePostEnabled = true)
 <b class="fc">&nbsp;public class ManagementAppApplication {</b>
-&nbsp;	public static void main(String[] args) {
-<b class="nc">&nbsp;		SpringApplication.run(ManagementAppApplication.class, args);</b>
-&nbsp;	}
+&nbsp;    public static void main(String[] args) {
+<b class="nc">&nbsp;        SpringApplication.run(ManagementAppApplication.class, args);</b>
+&nbsp;    }
+&nbsp;
 &nbsp;    @Bean
-&nbsp;    public BCryptPasswordEncoder encoder(){
+&nbsp;    public BCryptPasswordEncoder encoder() {
 <b class="fc">&nbsp;        return new BCryptPasswordEncoder(12);</b>
 &nbsp;    }
 &nbsp;}
+&nbsp;
+&nbsp;
+&nbsp;
 </code>
 </pre>
 </div>
@@ -137,7 +137,7 @@ Current scope:     <a href="../../index.html">all classes</a>
 
 <div class="footer">
     
-    <div style="float:right;">generated on 2025-12-30 15:43</div>
+    <div style="float:right;">generated on 2026-01-22 13:19</div>
 </div>
 </body>
 </html>

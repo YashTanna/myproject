@@ -40,7 +40,7 @@ const LeaveApprovalScreen = ({ navigation }) => {
 
   const [selectedFilter, setSelectedFilter] = useState('ALL');
 
-  const [userRole, setUserRole] = useState(null);
+  const [userRole, setUserRole] = useState('');
 
   // Modal states
 
@@ -310,7 +310,7 @@ const LeaveApprovalScreen = ({ navigation }) => {
       setLoading(true);
 
       // 3. API Call
-      const response = await approveLeave(requestBody);
+      const response = await approveLeave(requestBody, userRole);
 
       // 4. Handle Success
       const actionText =

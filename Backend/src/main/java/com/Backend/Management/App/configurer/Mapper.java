@@ -2,9 +2,6 @@ package com.Backend.Management.App.configurer;
 
 import com.Backend.Management.App.dto.*;
 import com.Backend.Management.App.model.*;
-import com.Backend.Management.App.repository.EmployeeRepository;
-import org.apache.catalina.Manager;
-import org.springframework.beans.factory.annotation.Autowired;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -17,11 +14,11 @@ public class Mapper {
     /*
      * It Maps LeaveRequest to LeaveRequestDto
      */
-    public static LeaveRequestDto leaveRequestToDto(LeaveRequest request){
+    public static LeaveRequestDto leaveRequestToDto(LeaveRequest request) {
         LeaveRequestDto dto = new LeaveRequestDto();
         Employee employee = request.getEmployee();
         dto.setId(request.getId());
-        dto.setName(employee.getFirstName()+" "+employee.getLastName());
+        dto.setName(employee.getFirstName() + " " + employee.getLastName());
         dto.setDepartment(employee.getDepartment());
         dto.setEmployeeId(employee.getId());
         dto.setLeaveType(request.getLeaveType());
@@ -32,13 +29,14 @@ public class Mapper {
         dto.setStatus(request.getStatus());
         dto.setRequestedAt(request.getRequestedAt());
         dto.setApprovalDto(request.getApprovals().stream().map(Mapper::LeaveApprovalToDto).toList());
+        dto.setLeaveDuration(request.getLeaveDuration());
         return dto;
     }
 
     /*
      * It Maps LeaveApproval to LeaveApprovalDto
      */
-    public static LeaveApprovalDto LeaveApprovalToDto(LeaveApproval approval){
+    public static LeaveApprovalDto LeaveApprovalToDto(LeaveApproval approval) {
         LeaveApprovalDto dto = new LeaveApprovalDto();
         dto.setId(approval.getId());
         dto.setApproverId(approval.getApprover().getId());
@@ -58,7 +56,7 @@ public class Mapper {
     /*
      * It Maps EmployeeLeaveBalance to EmployeeLeaveBalanceDto
      */
-    public static EmployeeLeaveBalanceDto EmployeeLeaveBalanceToDto(EmployeeLeaveBalance balance){
+    public static EmployeeLeaveBalanceDto EmployeeLeaveBalanceToDto(EmployeeLeaveBalance balance) {
         EmployeeLeaveBalanceDto dto = new EmployeeLeaveBalanceDto();
         dto.setLeaveType(balance.getLeaveType());
         dto.setYear(balance.getYear());
@@ -71,7 +69,7 @@ public class Mapper {
     /*
      * It Maps Salary Slip to SalarySlipDto
      */
-    public static SalarySlipDto SalarySlipToDto(SalarySlip slip){
+    public static SalarySlipDto SalarySlipToDto(SalarySlip slip) {
         SalarySlipDto dto = new SalarySlipDto();
         dto.setId(slip.getId());
         dto.setEmployeeId(slip.getEmployee().getId());
@@ -93,13 +91,14 @@ public class Mapper {
     /*
      * It maps LeaveRequest object into LeaveRequestMinimalDto
      * */
-    public static LeaveRequestMinimalDto LeaveRequestToMinimal(LeaveRequest request){
+    public static LeaveRequestMinimalDto LeaveRequestToMinimal(LeaveRequest request) {
         LeaveRequestMinimalDto dto = new LeaveRequestMinimalDto();
         dto.setId(request.getId());
         dto.setLeaveType(request.getLeaveType());
         dto.setFromDate(request.getFromDate());
         dto.setToDate(request.getToDate());
         dto.setApprovedDays(request.getApprovedDays());
+        dto.setLeaveType(request.getLeaveType());
         return dto;
     }
 
@@ -107,7 +106,7 @@ public class Mapper {
      * This is the method to convert Employee to EmployeeDto
      * */
 
-    public static EmployeeDto EmployeeToDto(Employee employee){
+    public static EmployeeDto EmployeeToDto(Employee employee) {
         EmployeeDto dto = new EmployeeDto();
         dto.setId(employee.getId());
         dto.setFirstName(employee.getFirstName());
@@ -131,7 +130,7 @@ public class Mapper {
         return dto;
     }
 
-    public static EmployeeResponseDto EmployeeToResponseDto(Employee employee){
+    public static EmployeeResponseDto EmployeeToResponseDto(Employee employee) {
         EmployeeResponseDto dto = new EmployeeResponseDto();
         dto.setId(employee.getId());
         dto.setFirstName(employee.getFirstName());
@@ -160,7 +159,7 @@ public class Mapper {
     /*
      * This is the helper method to convert Address to AddressDto. It will be use in EmployeeToDto method
      * */
-    private static AddressDto addressToDto(Address address){
+    private static AddressDto addressToDto(Address address) {
         AddressDto dto = new AddressDto();
         dto.setStreet(address.getStreet());
         dto.setCity(address.getCity());
@@ -173,8 +172,8 @@ public class Mapper {
     /*
      * This is the helper method to convert Address to AddressDto. It will be use in EmployeeToDto method
      * */
-    private static ManagerDto EmployeeToManagerDto(Employee employee){
-        if(employee == null)    return null;
+    private static ManagerDto EmployeeToManagerDto(Employee employee) {
+        if (employee == null) return null;
 
         ManagerDto dto = new ManagerDto();
         dto.setId(employee.getId());
@@ -185,7 +184,7 @@ public class Mapper {
         return dto;
     }
 
-    private static EmergencyContactDto ContactToDto(EmergencyContact entity){
+    private static EmergencyContactDto ContactToDto(EmergencyContact entity) {
         EmergencyContactDto dto = new EmergencyContactDto();
         dto.setName(entity.getName());
         dto.setPhone(entity.getPhone());
@@ -198,8 +197,8 @@ public class Mapper {
     /*
      * This is the helper method to convert Address to AddressDto. It will be use in EmployeeToDto method
      * */
-    private static SubordinateDto EmployeeToSubordinatorDto(Employee employee){
-        if(employee == null) return null;
+    private static SubordinateDto EmployeeToSubordinatorDto(Employee employee) {
+        if (employee == null) return null;
 
         SubordinateDto dto = new SubordinateDto();
         dto.setId(employee.getId());
@@ -249,7 +248,7 @@ public class Mapper {
         // Address
         employee.setAddress(dto.getAddress() != null ? dtoToAddress(dto.getAddress()) : null);
 
-        if(manager != null){
+        if (manager != null) {
             manager.addSubordinates(employee);
             // Manager
             employee.setManager(manager);
@@ -284,7 +283,7 @@ public class Mapper {
         return employee;
     }
 
-    private static ManagerDto managerToDto(Employee manager){
+    private static ManagerDto managerToDto(Employee manager) {
         ManagerDto dto = new ManagerDto();
         dto.setId(manager.getId());
         dto.setPhone(manager.getPhone());
@@ -329,7 +328,7 @@ public class Mapper {
         return sub;
     }
 
-    private static EmergencyContact contactDtoToEntity(EmergencyContactDto dto){
+    private static EmergencyContact contactDtoToEntity(EmergencyContactDto dto) {
         EmergencyContact contact = new EmergencyContact();
         contact.setName(dto.getName());
         contact.setRelationship(dto.getRelationship());

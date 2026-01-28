@@ -1,6 +1,6 @@
 package com.Backend.Management.App.dto;
 
-import com.Backend.Management.App.model.LeaveStatus;
+import com.Backend.Management.App.model.LeaveDuration;
 import com.Backend.Management.App.model.LeaveType;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.PositiveOrZero;
@@ -25,6 +25,8 @@ public class LeaveRequestMinimalDto {
 
     @NotNull(message = "To Date can not be null")
     private LocalDate toDate;
+
+    private LeaveDuration leaveDuration;
 
     @PositiveOrZero(message = "Approved Days must be positive or zero")
     private double approvedDays;

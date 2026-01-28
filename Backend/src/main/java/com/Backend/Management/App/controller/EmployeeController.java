@@ -31,67 +31,68 @@ public class EmployeeController {
 
     @PreAuthorize("hasAnyRole('ADMIN','HR')")
     @PostMapping("/add")
-    public ResponseEntity<EmployeeDto> addEmployee(@RequestBody @Valid EmployeeDto dto){
+    public ResponseEntity<EmployeeDto> addEmployee(@RequestBody @Valid EmployeeDto dto) {
         dto.setPasswordHash(encoder.encode(dto.getPasswordHash()));
-        System.out.println("Inside Controller "+dto);
+        System.out.println("Inside Controller " + dto);
         return ResponseEntity.ok(service.createEmployee(dto));
     }
 
     @PreAuthorize("hasAnyRole('ADMIN','HR')")
     @GetMapping("/{empId}")
-    public ResponseEntity<EmployeeDto> getEmployeeById(@PathVariable Long empId){
+    public ResponseEntity<EmployeeDto> getEmployeeById(@PathVariable Long empId) {
         return ResponseEntity.ok(service.findEmployeeById(empId));
     }
 
     @PreAuthorize("hasAnyRole('ADMIN','HR')")
     @GetMapping
-    public ResponseEntity<List<EmployeeMinimalView>> getAllEmployee(){
+    public ResponseEntity<List<EmployeeMinimalView>> getAllEmployee() {
         return ResponseEntity.ok(service.getAllMinimal());
     }
 
     @PreAuthorize("hasAnyRole('ADMIN')")
     @GetMapping("/{id}/details")
-    public ResponseEntity<EmployeeDto> getEmployeeDetails(@PathVariable Long id){
+    public ResponseEntity<EmployeeDto> getEmployeeDetails(@PathVariable Long id) {
         return ResponseEntity.ok(service.getEmployeeFullDetail(id));
     }
 
     @PreAuthorize("hasAnyRole('ADMIN','HR')")
     @DeleteMapping("/{empId}")
-    public ResponseEntity<EmployeeDto> deleteEmployee(@PathVariable Long empId){
+    public ResponseEntity<EmployeeDto> deleteEmployee(@PathVariable Long empId) {
         return ResponseEntity.ok(service.deleteEmployee(empId));
     }
 
     @PreAuthorize("hasAnyRole('ADMIN','HR','EMPLOYEE','HOD')")
     @GetMapping("/profile")
-    public ResponseEntity<EmployeeDto> showOwnDetail(Principal principal){
+    public ResponseEntity<EmployeeDto> showOwnDetail(Principal principal) {
         return ResponseEntity.ok(service.findEmployeeByEmail(principal.getName()));
     }
 
     @PreAuthorize("hasAnyRole('ADMIN','HR','EMPLOYEE','HOD')")
     @PatchMapping("/change-password")
-    public ResponseEntity<Map<String,String>> changePassword(@RequestBody @Valid ChangePasswordDto dto, Principal principal) throws BadRequestException {
-        Map<String,String> res = new HashMap<String,String>();
-        res.put("message","Password changed Successfully");
+    @ResponseBody
+    public ResponseEntity<Map<String, String>> changePassword(@RequestBody @Valid ChangePasswordDto dto, Principal principal) throws BadRequestException {
+        Map<String, String> res = new HashMap<String, String>();
+        res.put("message", "Password changed Successfully");
         service.updatePassword(service.getIdByEmail(principal.getName()), dto);
         return ResponseEntity.ok(res);
     }
 
-    @PreAuthorize("hasAnyRole('ADMIN')")
+    @PreAuthorize("hasAuthority('ADMIN')")
     @GetMapping("/manager")
-    public ResponseEntity<List<ManagerDto>> getAllManager(){
+    public ResponseEntity<List<ManagerDto>> getAllManager() {
         return ResponseEntity.ok(service.getAllManager());
     }
 
     @PreAuthorize("hasAnyRole('ADMIN','HR','EMPLOYEE','HOD','MANAGER')")
     @GetMapping("/subordinators")
-    public ResponseEntity<List<SubordinateDto>> getAllSubOrdinators(Principal principal){
+    public ResponseEntity<List<SubordinateDto>> getAllSubOrdinators(Principal principal) {
         List<SubordinateDto> dtos = service.getAllSubordinators(service.getIdByEmail(principal.getName()));
         return ResponseEntity.ok(dtos);
     }
 
     @PatchMapping("/me/profile")
-    public ResponseEntity<EmployeeDto> updateProfileByUser(@RequestBody UpdateMyProfile dto,Principal principal){
+    public ResponseEntity<EmployeeDto> updateProfileByUser(@RequestBody UpdateMyProfile dto, Principal principal) {
         Long empId = service.getIdByEmail(principal.getName());
-        return ResponseEntity.ok(service.updateMyProfile(empId,dto));
+        return ResponseEntity.ok(service.updateMyProfile(empId, dto));
     }
 }

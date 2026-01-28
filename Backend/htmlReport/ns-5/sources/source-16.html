@@ -5,7 +5,7 @@
 <html id="htmlId">
 <head>
   <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
-  <title>Coverage Report > EmergencyContactDto</title>
+  <title>Coverage Report > ManagerDto</title>
   <style type="text/css">
     @import "../../css/coverage.css";
     @import "../../css/idea.min.css";
@@ -22,14 +22,14 @@ Current scope:     <a href="../../index.html">all classes</a>
     <a href="../index.html">com.Backend.Management.App.dto</a>
 </div>
 
-<h1>Coverage Summary for Class: EmergencyContactDto (com.Backend.Management.App.dto)</h1>
+<h1>Coverage Summary for Class: ManagerDto (com.Backend.Management.App.dto)</h1>
 
 <table class="coverageStats">
 <tr>
   <th class="name">Class</th>
 </tr>
 <tr>
-  <td class="name">EmergencyContactDto</td>
+  <td class="name">ManagerDto</td>
 </tr>
 
 </table>
@@ -41,30 +41,24 @@ Current scope:     <a href="../../index.html">all classes</a>
 <pre>
 <code class="sourceCode" id="sourceCode">&nbsp;package com.Backend.Management.App.dto;
 &nbsp;
-&nbsp;import jakarta.validation.constraints.NotBlank;
-&nbsp;import jakarta.validation.constraints.Pattern;
+&nbsp;import lombok.AllArgsConstructor;
 &nbsp;import lombok.Data;
+&nbsp;import lombok.NoArgsConstructor;
 &nbsp;
 &nbsp;@Data
-&nbsp;public class EmergencyContactDto {
+&nbsp;@NoArgsConstructor
+&nbsp;@AllArgsConstructor
+&nbsp;public class ManagerDto {
+&nbsp;    private Long id;
 &nbsp;
-&nbsp;    @NotBlank(message = &quot;Name can not be Empty&quot;)
-&nbsp;    private String name;
+&nbsp;    private String firstName;
 &nbsp;
-&nbsp;    @NotBlank(message = &quot;Relationship can not be Empty&quot;)
-&nbsp;    private String relationship;
+&nbsp;    private String lastName;
 &nbsp;
-&nbsp;//    @Pattern(
-&nbsp;//            regexp = &quot;^\\+91[6-9]\\d{9}&amp;&quot;,
-&nbsp;//            message = &quot;Phone number must be in +91XXXXXXXXXX format&quot;
-&nbsp;//    )
+&nbsp;    private String employeeCode;
+&nbsp;
 &nbsp;    private String phone;
 &nbsp;}
-&nbsp;
-&nbsp;/*
-&nbsp;* In future if international number need to add then change the regex and replace with this :
-&nbsp;*   regexp = &quot;^\\+[1-9]\\d{1,14}$\n&quot;
-&nbsp;* */
 </code>
 </pre>
 </div>
@@ -88,7 +82,7 @@ Current scope:     <a href="../../index.html">all classes</a>
 
 <div class="footer">
     
-    <div style="float:right;">generated on 2025-12-30 15:43</div>
+    <div style="float:right;">generated on 2026-01-22 13:19</div>
 </div>
 </body>
 </html>

@@ -52,18 +52,18 @@ Current scope:     <a href="../../index.html">all classes</a>
 </td>
 <td class="coverageStat">
   <span class="percent">
-    25%
+    100%
   </span>
   <span class="absValue">
-    (1/4)
+    (4/4)
   </span>
 </td>
 <td class="coverageStat">
   <span class="percent">
-    42.9%
+    100%
   </span>
   <span class="absValue">
-    (3/7)
+    (7/7)
   </span>
 </td>
 </tr>
@@ -107,20 +107,20 @@ Current scope:     <a href="../../index.html">all classes</a>
 &nbsp;    @PreAuthorize(&quot;hasAnyRole(&#39;ADMIN&#39;,&#39;HR&#39;)&quot;)
 &nbsp;    @GetMapping(&quot;/generate/{empId}&quot;)
 &nbsp;    public ResponseEntity&lt;SalarySlipDto&gt; generateSalarySlip(@PathVariable Long empId) throws BadRequestException {
-<b class="nc">&nbsp;        return ResponseEntity.ok(service.generateSalarySlip(null,empId,2026,2));</b>
+<b class="fc">&nbsp;        return ResponseEntity.ok(service.generateSalarySlip(null,empId,2026,2));</b>
 &nbsp;    }
 &nbsp;
 &nbsp;    @PreAuthorize(&quot;hasAnyRole(&#39;EMPLOYEE&#39;)&quot;)
 &nbsp;    @GetMapping(&quot;/get&quot;)
 &nbsp;    public ResponseEntity&lt;List&lt;SalarySlipDto&gt;&gt; getSalarySlip(Principal principal){
-<b class="nc">&nbsp;        return ResponseEntity.ok(service.getSalarySlipFromId(serviceEmployee.getIdByEmail(principal.getName())));</b>
+<b class="fc">&nbsp;        return ResponseEntity.ok(service.getSalarySlipFromId(serviceEmployee.getIdByEmail(principal.getName())));</b>
 &nbsp;    }
 &nbsp;
 &nbsp;    @PreAuthorize(&quot;hasRole(&#39;ADMIN&#39;)&quot;)
 &nbsp;    @DeleteMapping(&quot;/delete/{id}&quot;)
 &nbsp;    public ResponseEntity&lt;String&gt; deleteSalarySlip(@PathVariable(&quot;id&quot;) Long id){
-<b class="nc">&nbsp;        service.deleteSalarySlip(id);</b>
-<b class="nc">&nbsp;        return ResponseEntity.ok(&quot;Deleted Salary Slip.&quot;);</b>
+<b class="fc">&nbsp;        service.deleteSalarySlip(id);</b>
+<b class="fc">&nbsp;        return ResponseEntity.ok(&quot;Deleted Salary Slip.&quot;);</b>
 &nbsp;    }
 &nbsp;
 &nbsp;}
@@ -147,7 +147,7 @@ Current scope:     <a href="../../index.html">all classes</a>
 
 <div class="footer">
     
-    <div style="float:right;">generated on 2025-12-30 15:43</div>
+    <div style="float:right;">generated on 2026-01-22 13:19</div>
 </div>
 </body>
 </html>

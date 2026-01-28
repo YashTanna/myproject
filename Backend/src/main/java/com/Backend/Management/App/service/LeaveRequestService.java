@@ -35,50 +35,80 @@ public class LeaveRequestService {
         this.balanceRepo = balanceRepo;
     }
 
+    @Transactional
+    public LeaveRequestDto createLeaveRequest(Long empId, CreateLeaveRequestDto leaveDto) {
 
-    public LeaveRequestDto createLeaveRequest(Long empId, CreateLeaveRequestDto leaveDto) throws BadRequestException {
-
-        // 1. Validate input dates immediately
+        // 1. Basic validations
         if (leaveDto.getFromDate() == null || leaveDto.getToDate() == null) {
             throw new BusinessException("Dates cannot be null.");
         }
 
-        LocalDate today = LocalDate.now();
-
-        if (leaveDto.getFromDate().isAfter(leaveDto.getToDate())) {
-            throw new BusinessException("Invalid Leave start or end date.");
+        if (leaveDto.getLeaveDuration() == null) {
+            throw new BusinessException("Leave duration is required.");
         }
+
+        LocalDate today = LocalDate.now();
 
         if (leaveDto.getFromDate().isBefore(today)) {
             throw new BusinessException("Cannot create leave for past dates.");
         }
 
-        // 2. Overlap Check
-        List<LeaveRequest> overlapLeaves = repo.findOverlappingLeaves(empId, leaveDto.getFromDate(), leaveDto.getToDate());
+        // 2. Duration-specific date validation
+        if (leaveDto.getLeaveDuration() == LeaveDuration.HALF) {
+            if (!leaveDto.getFromDate().isEqual(leaveDto.getToDate())) {
+                throw new BusinessException("Half-day leave must be for a single day.");
+            }
+        } else { // FULL
+            if (leaveDto.getFromDate().isAfter(leaveDto.getToDate())) {
+                throw new BusinessException("Invalid leave start or end date.");
+            }
+        }
+
+        // 3. Overlap check
+        List<LeaveRequest> overlapLeaves =
+                repo.findOverlappingLeaves(empId, leaveDto.getFromDate(), leaveDto.getToDate());
+
         if (!overlapLeaves.isEmpty()) {
             throw new BusinessException("You already have leave overlapping with this period.");
         }
 
-        // 3. Balance Check
-        // Get balance or throw a clear error
-        EmployeeLeaveBalance balance = balanceRepo.findByLeaveTypeAndEmployeeIdAndYear(leaveDto.getLeaveType(), empId, 2026)
-                .orElseThrow(() -> new BusinessException("No leave balance record found for " + leaveDto.getLeaveType()));
+        // 4. Fetch leave balance
+        EmployeeLeaveBalance balance =
+                balanceRepo.findByLeaveTypeAndEmployeeIdAndYear(
+                        leaveDto.getLeaveType(), empId, today.getYear()
+                ).orElseThrow(() ->
+                        new BusinessException("No leave balance record found for " + leaveDto.getLeaveType())
+                );
 
-        long requestedDays = ChronoUnit.DAYS.between(leaveDto.getFromDate(), leaveDto.getToDate()) + 1;
-
-        if (balance.getRemainingDays() < requestedDays) {
-            throw new BusinessException("Insufficient Leave Balance. Available: " + balance.getRemainingDays());
+        // 5. Calculate requested days
+        double requestedDays;
+        if (leaveDto.getLeaveDuration() == LeaveDuration.HALF) {
+            requestedDays = 0.5;
+        } else {
+            requestedDays =
+                    ChronoUnit.DAYS.between(leaveDto.getFromDate(), leaveDto.getToDate()) + 1;
         }
 
-        // 4. Persistence
-        Employee emp = empRepo.findById(empId)
-                .orElseThrow(() -> new BusinessException("Employee not found with ID: " + empId));
+        // 6. Balance check
+        if (balance.getRemainingDays() < requestedDays) {
+            throw new BusinessException(
+                    "Insufficient Leave Balance. Available: " + balance.getRemainingDays()
+            );
+        }
 
+        // 7. Fetch employee
+        Employee emp = empRepo.findById(empId)
+                .orElseThrow(() ->
+                        new BusinessException("Employee not found with ID: " + empId)
+                );
+
+        // 8. Persist leave request
         LeaveRequest req = new LeaveRequest();
         req.setEmployee(emp);
         req.setLeaveType(leaveDto.getLeaveType());
         req.setFromDate(leaveDto.getFromDate());
         req.setToDate(leaveDto.getToDate());
+        req.setLeaveDuration(leaveDto.getLeaveDuration());
         req.setReason(leaveDto.getReason());
         req.setRequestedDays(requestedDays);
         req.setRequestedAt(LocalDateTime.now());
@@ -88,6 +118,7 @@ public class LeaveRequestService {
 
         return Mapper.leaveRequestToDto(savedReq);
     }
+
 
     public List<LeaveRequestDto> getAllLeaveRequest(Long empId) {
         return repo.findLeaveWithApprovals(empId).stream().map(Mapper::leaveRequestToDto).toList();
@@ -170,6 +201,4 @@ public class LeaveRequestService {
         Employee employee = empRepo.findByEmail(email).orElseThrow(() -> new EmployeeNotFoundException(email));
         return repo.findAllLeavesForHod(employee.getDepartment()).stream().map(Mapper::leaveRequestToDto).toList();
     }
-
-
 }

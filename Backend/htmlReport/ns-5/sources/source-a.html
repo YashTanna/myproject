@@ -5,7 +5,7 @@
 <html id="htmlId">
 <head>
   <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
-  <title>Coverage Report > ChangePasswordDto</title>
+  <title>Coverage Report > LeaveApprovalDto</title>
   <style type="text/css">
     @import "../../css/coverage.css";
     @import "../../css/idea.min.css";
@@ -22,14 +22,14 @@ Current scope:     <a href="../../index.html">all classes</a>
     <a href="../index.html">com.Backend.Management.App.dto</a>
 </div>
 
-<h1>Coverage Summary for Class: ChangePasswordDto (com.Backend.Management.App.dto)</h1>
+<h1>Coverage Summary for Class: LeaveApprovalDto (com.Backend.Management.App.dto)</h1>
 
 <table class="coverageStats">
 <tr>
   <th class="name">Class</th>
 </tr>
 <tr>
-  <td class="name">ChangePasswordDto</td>
+  <td class="name">LeaveApprovalDto</td>
 </tr>
 
 </table>
@@ -41,20 +41,54 @@ Current scope:     <a href="../../index.html">all classes</a>
 <pre>
 <code class="sourceCode" id="sourceCode">&nbsp;package com.Backend.Management.App.dto;
 &nbsp;
-&nbsp;import jakarta.validation.constraints.NotBlank;
-&nbsp;import jakarta.validation.constraints.Size;
-&nbsp;import lombok.Data;
+&nbsp;import com.Backend.Management.App.model.LeaveStatus;
+&nbsp;import jakarta.validation.constraints.Future;
+&nbsp;import jakarta.validation.constraints.NotEmpty;
+&nbsp;import jakarta.validation.constraints.NotNull;
+&nbsp;import jakarta.validation.constraints.PositiveOrZero;
+&nbsp;import lombok.*;
+&nbsp;
+&nbsp;import java.time.LocalDate;
+&nbsp;import java.time.LocalDateTime;
 &nbsp;
 &nbsp;@Data
-&nbsp;public class ChangePasswordDto {
+&nbsp;public class LeaveApprovalDto {
 &nbsp;
-&nbsp;    @NotBlank(message = &quot;Current password can not be null&quot;)
-&nbsp;    private String currentPassword;
+&nbsp;    private Long id;
 &nbsp;
-&nbsp;    @NotBlank(message = &quot;New Password can not be null&quot;)
-&nbsp;    @Size(min = 5,max = 20,message = &quot;Password must be minimum of 5 letters and maximum of 20 letters&quot;)
-&nbsp;    private String newPassword;
+&nbsp;    @NotNull(message = &quot;Approver Id can not be null&quot;)
+&nbsp;    private Long approverId;
 &nbsp;
+&nbsp;    @NotNull(message = &quot;Leave Request Id can not be null&quot;)
+&nbsp;    private Long leaveRequestId;
+&nbsp;
+&nbsp;    @NotNull(message = &quot;ApprovedFrom Date can not be null&quot;)
+&nbsp;    @Future(message = &quot;ApprovedFrom must be future date&quot;)
+&nbsp;    private LocalDate approvedFrom;
+&nbsp;
+&nbsp;    @NotNull(message = &quot;ApprovedTo Date can not be null&quot;)
+&nbsp;    @Future(message = &quot;ApprovedTo must be future date&quot;)
+&nbsp;    private LocalDate approvedTo;
+&nbsp;
+&nbsp;    @NotNull(message = &quot;Approved Days can not be null&quot;)
+&nbsp;    @PositiveOrZero(message = &quot;Approved Days must be positive or zero&quot;)
+&nbsp;    private double approvedDays;
+&nbsp;
+&nbsp;    @NotNull(message = &quot;Rejected must not be null&quot;)
+&nbsp;    private boolean rejected;
+&nbsp;
+&nbsp;    private Double approvedPaidDays;
+&nbsp;
+&nbsp;    private Double approvedUnpaidDays;
+&nbsp;
+&nbsp;    @NotEmpty(message = &quot;Comment can not be Empty&quot;)
+&nbsp;    private String comment;
+&nbsp;
+&nbsp;    @NotNull(message = &quot;ApprovedAt can not be null&quot;)
+&nbsp;    private LocalDateTime approvedAt;
+&nbsp;
+&nbsp;    @NotNull(message = &quot;Resulting status can not be null&quot;)
+&nbsp;    private LeaveStatus resultingStatus;
 &nbsp;}
 </code>
 </pre>
@@ -79,7 +113,7 @@ Current scope:     <a href="../../index.html">all classes</a>
 
 <div class="footer">
     
-    <div style="float:right;">generated on 2025-12-30 15:43</div>
+    <div style="float:right;">generated on 2026-01-22 13:19</div>
 </div>
 </body>
 </html>

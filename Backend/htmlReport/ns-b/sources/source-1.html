@@ -1,0 +1,191 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > EmployeeRepository</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">com.Backend.Management.App.repository</a>
+</div>
+
+<h1>Coverage Summary for Class: EmployeeRepository (com.Backend.Management.App.repository)</h1>
+
+<table class="coverageStats">
+
+<tr>
+  <th class="name">Class</th>
+</tr>
+  <tr>
+    <td class="name">EmployeeRepository$MockitoMock$dwfHyD24</td>
+  </tr>
+  <tr>
+    <td class="name">EmployeeRepository$MockitoMock$dwfHyD24$auxiliary$ulqZd3eq</td>
+  </tr>
+  <tr>
+    <td class="name">EmployeeRepository$MockitoMock$dwfHyD24$auxiliary$vs1fepvu</td>
+  </tr>
+<tr>
+  <td class="name"><strong>Total</strong></td>
+</tr>
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package com.Backend.Management.App.repository;
+&nbsp;
+&nbsp;import com.Backend.Management.App.dto.EmployeeForSalarySlipDto;
+&nbsp;import com.Backend.Management.App.dto.EmployeeMinimalView;
+&nbsp;import com.Backend.Management.App.dto.ManagerDto;
+&nbsp;import com.Backend.Management.App.dto.SubordinateDto;
+&nbsp;import com.Backend.Management.App.model.Employee;
+&nbsp;import com.Backend.Management.App.model.Role;
+&nbsp;import org.springframework.data.jpa.repository.JpaRepository;
+&nbsp;import org.springframework.data.jpa.repository.Query;
+&nbsp;import org.springframework.data.repository.query.Param;
+&nbsp;
+&nbsp;import java.util.List;
+&nbsp;import java.util.Optional;
+&nbsp;
+&nbsp;public interface EmployeeRepository extends JpaRepository&lt;Employee,Long&gt; {
+&nbsp;
+&nbsp;    List&lt;Employee&gt; findByDepartment(String department);
+&nbsp;
+&nbsp;    Optional&lt;Employee&gt; findByEmail(String email);
+&nbsp;
+&nbsp;    @Query(&quot;SELECT e.id FROM Employee e WHERE e.email = :email&quot;)
+&nbsp;    Optional&lt;Long&gt; findEmployeeIdByEmail(@Param(&quot;email&quot;) String email);
+&nbsp;
+&nbsp;
+&nbsp;    @Query(&quot;&quot;&quot;
+&nbsp;    SELECT new com.Backend.Management.App.dto.ManagerDto(e.id, e.firstName, e.lastName, e.employeeCode, e.phone)
+&nbsp;    FROM Employee e WHERE :role MEMBER OF e.role
+&nbsp;    &quot;&quot;&quot;)
+&nbsp;    List&lt;ManagerDto&gt; findManagersByRole(@Param(&quot;role&quot;) Role role);
+&nbsp;
+&nbsp;    @Query(&quot;SELECT DISTINCT e FROM Employee e &quot; +
+&nbsp;            &quot;LEFT JOIN FETCH e.address &quot; +
+&nbsp;            &quot;LEFT JOIN FETCH e.role &quot; +
+&nbsp;            &quot;LEFT JOIN FETCH e.emergencyContacts &quot; +
+&nbsp;            &quot;WHERE e.isActive = true&quot;)
+&nbsp;    List&lt;Employee&gt; findAllActiveEmployeesDetailed();
+&nbsp;
+&nbsp;    @Query(&quot;&quot;&quot;
+&nbsp;            SELECT new com.Backend.Management.App.dto.SubordinateDto(e.id,e.firstName,e.lastName,e.employeeCode,e.phone)
+&nbsp;            FROM Employee e WHERE e.manager.id = :empId
+&nbsp;            &quot;&quot;&quot;)
+&nbsp;    List&lt;SubordinateDto&gt; findSubordinators(@Param(&quot;empId&quot;) Long empId);
+&nbsp;
+&nbsp;    @Query(&quot;&quot;&quot;
+&nbsp;        select e from Employee e
+&nbsp;        left join fetch e.leaveBalances
+&nbsp;        left join fetch e.emergencyContacts
+&nbsp;        left join fetch e.subordinates s
+&nbsp;        left join fetch s.address
+&nbsp;        where e.id = :id
+&nbsp;    &quot;&quot;&quot;)
+&nbsp;    Employee findByIdWithAssociations(@Param(&quot;id&quot;) Long id);
+&nbsp;
+&nbsp;
+&nbsp;    @Query(&quot;&quot;&quot;
+&nbsp;            SELECT e from Employee e
+&nbsp;            left join fetch e.leaveBalances
+&nbsp;            left join fetch e.emergencyContacts
+&nbsp;            left join fetch e.subordinates
+&nbsp;            left join fetch e.address
+&nbsp;            &quot;&quot;&quot;)
+&nbsp;    List&lt;Employee&gt; getAllEmployee();
+&nbsp;
+&nbsp;//    @Query(&quot;&quot;&quot;
+&nbsp;//            SELECT new com.Backend.Management.App.dto.EmployeeMinimalDto(
+&nbsp;//                e.id,
+&nbsp;//                e.firstName,
+&nbsp;//                e.lastName,
+&nbsp;//                e.email,
+&nbsp;//                e.employeeCode,
+&nbsp;//                e.department,
+&nbsp;//                e.designation,
+&nbsp;//                e.role,
+&nbsp;//                e.isActive
+&nbsp;//            )
+&nbsp;//            FROM Employee e
+&nbsp;//            &quot;&quot;&quot;)
+&nbsp;//    List&lt;EmployeeMinimalDto&gt; findAllMinimal();
+&nbsp;
+&nbsp;    List&lt;EmployeeMinimalView&gt; findAllBy();
+&nbsp;
+&nbsp;    @Query(&quot;&quot;&quot;
+&nbsp;            SELECT e from Employee e
+&nbsp;            LEFT JOIN FETCH e.address
+&nbsp;            LEFT JOIN FETCH e.subordinates s
+&nbsp;            LEFT JOIN FETCH s.address
+&nbsp;            LEFT JOIN FETCH e.manager
+&nbsp;            where e.id = :id
+&nbsp;            &quot;&quot;&quot;)
+&nbsp;    Employee findEmployeeFullById(@Param(&quot;id&quot;) Long id);
+&nbsp;
+&nbsp;    @Query(&quot;&quot;&quot;
+&nbsp;            SELECT new com.Backend.Management.App.dto.EmployeeForSalarySlipDto(
+&nbsp;            e.id,
+&nbsp;            e.baseSalary
+&nbsp;            )
+&nbsp;            FROM Employee e
+&nbsp;            &quot;&quot;&quot;)
+&nbsp;    List&lt;EmployeeForSalarySlipDto&gt; findEmployeeForSalarySlip();
+&nbsp;
+&nbsp;    @Query(&quot;&quot;&quot;
+&nbsp;            SELECT new com.Backend.Management.App.dto.EmployeeForSalarySlipDto(
+&nbsp;            e.id,
+&nbsp;            e.baseSalary
+&nbsp;            )
+&nbsp;            FROM Employee e
+&nbsp;            where e.id = :empId
+&nbsp;            &quot;&quot;&quot;)
+&nbsp;    Optional&lt;EmployeeForSalarySlipDto&gt; findEmployeeForSalarySlipById(Long empId);
+&nbsp;
+&nbsp;    boolean existsByPhone(String phone);
+&nbsp;
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-01-22 13:19</div>
+</div>
+</body>
+</html>

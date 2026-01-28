@@ -7,8 +7,6 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.hibernate.annotations.BatchSize;
-import org.hibernate.annotations.Fetch;
-import org.hibernate.annotations.FetchMode;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -66,6 +64,9 @@ public class LeaveRequest {
     private LocalDateTime updatedAt;
 
     private double approvedDays;
+
+    @Enumerated(EnumType.STRING)
+    private LeaveDuration leaveDuration;
 
     @Version
     private Long version;

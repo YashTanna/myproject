@@ -5,7 +5,7 @@
 <html id="htmlId">
 <head>
   <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
-  <title>Coverage Report > SubordinateDto</title>
+  <title>Coverage Report > CreateLeaveRequestDto</title>
   <style type="text/css">
     @import "../../css/coverage.css";
     @import "../../css/idea.min.css";
@@ -22,14 +22,14 @@ Current scope:     <a href="../../index.html">all classes</a>
     <a href="../index.html">com.Backend.Management.App.dto</a>
 </div>
 
-<h1>Coverage Summary for Class: SubordinateDto (com.Backend.Management.App.dto)</h1>
+<h1>Coverage Summary for Class: CreateLeaveRequestDto (com.Backend.Management.App.dto)</h1>
 
 <table class="coverageStats">
 <tr>
   <th class="name">Class</th>
 </tr>
 <tr>
-  <td class="name">SubordinateDto</td>
+  <td class="name">CreateLeaveRequestDto</td>
 </tr>
 
 </table>
@@ -41,19 +41,34 @@ Current scope:     <a href="../../index.html">all classes</a>
 <pre>
 <code class="sourceCode" id="sourceCode">&nbsp;package com.Backend.Management.App.dto;
 &nbsp;
+&nbsp;import com.Backend.Management.App.model.LeaveType;
+&nbsp;import jakarta.validation.constraints.Future;
+&nbsp;import jakarta.validation.constraints.NotBlank;
+&nbsp;import jakarta.validation.constraints.NotNull;
 &nbsp;import lombok.AllArgsConstructor;
 &nbsp;import lombok.Data;
 &nbsp;import lombok.NoArgsConstructor;
 &nbsp;
+&nbsp;import java.time.LocalDate;
+&nbsp;
 &nbsp;@Data
-&nbsp;@NoArgsConstructor
 &nbsp;@AllArgsConstructor
-&nbsp;public class SubordinateDto {
-&nbsp;    private Long id;
-&nbsp;    private String firstName;
-&nbsp;    private String lastName;
-&nbsp;    private String employeeCode;
-&nbsp;    private String phone;
+&nbsp;@NoArgsConstructor
+&nbsp;public class CreateLeaveRequestDto {
+&nbsp;
+&nbsp;    @NotNull(message = &quot;Leave type must not be null&quot;)
+&nbsp;    private LeaveType leaveType;
+&nbsp;
+&nbsp;    @NotNull(message = &quot;FromDate can not be null&quot;)
+&nbsp;    @Future(message = &quot;From date must be future date&quot;)
+&nbsp;    private LocalDate fromDate;
+&nbsp;
+&nbsp;    @NotNull(message = &quot;ToDate can not be null&quot;)
+&nbsp;    @Future(message = &quot;To date must be future date&quot;)
+&nbsp;    private LocalDate toDate;
+&nbsp;
+&nbsp;    @NotBlank(message = &quot;Reason must not be empty&quot;)
+&nbsp;    private String reason;
 &nbsp;}
 </code>
 </pre>
@@ -78,7 +93,7 @@ Current scope:     <a href="../../index.html">all classes</a>
 
 <div class="footer">
     
-    <div style="float:right;">generated on 2025-12-30 15:43</div>
+    <div style="float:right;">generated on 2026-01-22 13:19</div>
 </div>
 </body>
 </html>

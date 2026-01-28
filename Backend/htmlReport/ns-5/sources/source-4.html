@@ -5,7 +5,7 @@
 <html id="htmlId">
 <head>
   <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
-  <title>Coverage Report > EmployeeMinimalView</title>
+  <title>Coverage Report > MonthlyLeaveReportDto</title>
   <style type="text/css">
     @import "../../css/coverage.css";
     @import "../../css/idea.min.css";
@@ -22,14 +22,62 @@ Current scope:     <a href="../../index.html">all classes</a>
     <a href="../index.html">com.Backend.Management.App.dto</a>
 </div>
 
-<h1>Coverage Summary for Class: EmployeeMinimalView (com.Backend.Management.App.dto)</h1>
+<h1>Coverage Summary for Class: MonthlyLeaveReportDto (com.Backend.Management.App.dto)</h1>
 
 <table class="coverageStats">
 <tr>
   <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Class, %
+</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
 </tr>
 <tr>
-  <td class="name">EmployeeMinimalView</td>
+  <td class="name">MonthlyLeaveReportDto</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/10)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/8)
+  </span>
+</td>
 </tr>
 
 </table>
@@ -41,20 +89,45 @@ Current scope:     <a href="../../index.html">all classes</a>
 <pre>
 <code class="sourceCode" id="sourceCode">&nbsp;package com.Backend.Management.App.dto;
 &nbsp;
-&nbsp;import com.Backend.Management.App.model.Role;
+&nbsp;import lombok.*;
 &nbsp;
-&nbsp;import java.util.Set;
+&nbsp;@Getter
+&nbsp;@Setter
+&nbsp;@NoArgsConstructor
 &nbsp;
-&nbsp;public interface EmployeeMinimalView {
-&nbsp;    Long getId();
-&nbsp;    String getFirstName();
-&nbsp;    String getLastName();
-&nbsp;    String getEmail();
-&nbsp;    String getEmployeeCode();
-&nbsp;    String getDepartment();
-&nbsp;    String getDesignation();
-&nbsp;    Set&lt;Role&gt; getRole();
-&nbsp;    boolean isActive();
+&nbsp;@ToString
+&nbsp;public class MonthlyLeaveReportDto {
+&nbsp;
+&nbsp;    private Long employeeId;
+&nbsp;    private String name;
+&nbsp;    private String department;
+&nbsp;    private Long casualLeaves;
+&nbsp;    private Long sickLeaves;
+&nbsp;    private Long unpaidLeaves;
+&nbsp;    private Long totalPaidLeaves;
+&nbsp;
+&nbsp;//    public MonthlyLeaveReportDto(Long employeeId, String name, String department, Long casualLeaves, Long sickLeaves, Long unpaidLeaves, Long totalPaidLeaves) {
+&nbsp;//        this.employeeId = employeeId;
+&nbsp;//        this.name = name;
+&nbsp;//        this.department = department;
+&nbsp;//        this.casualLeaves = casualLeaves;
+&nbsp;//        this.sickLeaves = sickLeaves;
+&nbsp;//        this.unpaidLeaves = unpaidLeaves;
+&nbsp;//        this.totalPaidLeaves = totalPaidLeaves;
+&nbsp;//    }
+&nbsp;
+&nbsp;    public MonthlyLeaveReportDto(Object employeeId, String name, String department,
+&nbsp;                                 Object casualLeaves, Object sickLeaves,
+<b class="nc">&nbsp;                                 Object unpaidLeaves, Object totalPaidLeaves) {</b>
+&nbsp;        // Convert Object/Number to Long safely
+<b class="nc">&nbsp;        this.employeeId = (employeeId instanceof Number n) ? n.longValue() : null;</b>
+<b class="nc">&nbsp;        this.name = name;</b>
+<b class="nc">&nbsp;        this.department = department;</b>
+<b class="nc">&nbsp;        this.casualLeaves = (casualLeaves instanceof Number n) ? n.longValue() : 0L;</b>
+<b class="nc">&nbsp;        this.sickLeaves = (sickLeaves instanceof Number n) ? n.longValue() : 0L;</b>
+<b class="nc">&nbsp;        this.unpaidLeaves = (unpaidLeaves instanceof Number n) ? n.longValue() : 0L;</b>
+<b class="nc">&nbsp;        this.totalPaidLeaves = (totalPaidLeaves instanceof Number n) ? n.longValue() : 0L;</b>
+&nbsp;    }
 &nbsp;}
 </code>
 </pre>
@@ -79,7 +152,7 @@ Current scope:     <a href="../../index.html">all classes</a>
 
 <div class="footer">
     
-    <div style="float:right;">generated on 2025-12-30 15:43</div>
+    <div style="float:right;">generated on 2026-01-22 13:19</div>
 </div>
 </body>
 </html>

@@ -1,5 +1,6 @@
 package com.Backend.Management.App.dto;
 
+import com.Backend.Management.App.model.LeaveDuration;
 import com.Backend.Management.App.model.LeaveStatus;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -12,12 +13,13 @@ import java.time.LocalDate;
 @AllArgsConstructor
 @Getter
 @Setter
-public class LeaveRequestMinimal{
-        Long id;
-        LeaveStatus status;
-        LocalDate fromDate;
-        LocalDate toDate;
-        double requestedDays;
-        double approvedDays;
-        Long employeeId;
+public class LeaveRequestMinimal {
+    private Long id;
+    private LeaveStatus status;
+    private LocalDate fromDate;
+    private LocalDate toDate;
+    private double requestedDays;
+    private double approvedDays;
+    private Long employeeId;
+    private LeaveDuration leaveDuration;
 }

@@ -25,9 +25,12 @@ Current scope:     <a href="../../index.html">all classes</a>
 <h1>Coverage Summary for Class: SalarySlipService (com.Backend.Management.App.service)</h1>
 
 <table class="coverageStats">
-
 <tr>
   <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Class, %
+</th>
 <th class="coverageStat 
 ">
   Method, %
@@ -45,59 +48,38 @@ Current scope:     <a href="../../index.html">all classes</a>
   <td class="name">SalarySlipService</td>
 <td class="coverageStat">
   <span class="percent">
-    20%
+    100%
   </span>
   <span class="absValue">
-    (1/5)
+    (1/1)
   </span>
 </td>
 <td class="coverageStat">
   <span class="percent">
-    0%
+    100%
   </span>
   <span class="absValue">
-    (0/20)
+    (5/5)
   </span>
 </td>
 <td class="coverageStat">
   <span class="percent">
-    11.1%
+    95.5%
   </span>
   <span class="absValue">
-    (6/54)
+    (21/22)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    98.4%
+  </span>
+  <span class="absValue">
+    (61/62)
   </span>
 </td>
 </tr>
-  <tr>
-    <td class="name">SalarySlipService$$SpringCGLIB$$0</td>
-  </tr>
-<tr>
-  <td class="name"><strong>Total</strong></td>
-<td class="coverageStat">
-  <span class="percent">
-    20%
-  </span>
-  <span class="absValue">
-    (1/5)
-  </span>
-</td>
-<td class="coverageStat">
-  <span class="percent">
-    0%
-  </span>
-  <span class="absValue">
-    (0/20)
-  </span>
-</td>
-<td class="coverageStat">
-  <span class="percent">
-    11.1%
-  </span>
-  <span class="absValue">
-    (6/54)
-  </span>
-</td>
-</tr>
+
 </table>
 
 <br/>
@@ -154,86 +136,96 @@ Current scope:     <a href="../../index.html">all classes</a>
 &nbsp;
 &nbsp;    @Transactional(readOnly = true)
 &nbsp;    public List&lt;SalarySlipDto&gt; getSalarySlipFromId(Long empId){
-<b class="nc">&nbsp;        List&lt;SalarySlip&gt; slip = repo.findByEmployee_IdOrderByYearDescMonthDesc(empId);</b>
+<b class="fc">&nbsp;        List&lt;SalarySlip&gt; slip = repo.findByEmployee_IdOrderByYearDescMonthDesc(empId);</b>
 &nbsp;
-<b class="nc">&nbsp;        return slip.stream().map(Mapper::SalarySlipToDto).toList();</b>
+<b class="fc">&nbsp;        return slip.stream().map(Mapper::SalarySlipToDto).toList();</b>
 &nbsp;    }
 &nbsp;
 &nbsp;    @Transactional
 &nbsp;    public void deleteSalarySlip(Long id){
-<b class="nc">&nbsp;        repo.deleteById(id);</b>
+<b class="fc">&nbsp;        repo.deleteById(id);</b>
 &nbsp;    }
 &nbsp;
 &nbsp;    public SalarySlipDto generateSalarySlip(Employee employee, Long id,int year, int month) throws BadRequestException {
 &nbsp;
-<b class="nc">&nbsp;        if(employee == null){</b>
-<b class="nc">&nbsp;            if(id == null){</b>
-<b class="nc">&nbsp;                throw new IllegalArgumentException(&quot;Employee and empId can not be null at same time&quot;);</b>
+<b class="fc">&nbsp;        if(employee == null){</b>
+<b class="fc">&nbsp;            if(id == null){</b>
+<b class="fc">&nbsp;                throw new IllegalArgumentException(&quot;Employee and empId can not be null at same time&quot;);</b>
 &nbsp;            }else{
-<b class="nc">&nbsp;                employee = repoEmp.findById(id).orElseThrow(() -&gt; new EmployeeNotFoundException(id));</b>
+<b class="fc">&nbsp;                employee = repoEmp.findById(id).orElseThrow(() -&gt; new EmployeeNotFoundException(id));</b>
 &nbsp;            }
 &nbsp;        }
 &nbsp;
-<b class="nc">&nbsp;        if(repo.findByEmployee_IdAndYearAndMonth(employee.getId(), year, month).isPresent()) {</b>
-<b class="nc">&nbsp;            throw new BadRequestException(&quot;already exists&quot;);</b>
+<b class="fc">&nbsp;        if(repo.findByEmployee_IdAndYearAndMonth(employee.getId(), year, month).isPresent()) {</b>
+<b class="fc">&nbsp;            throw new BadRequestException(&quot;already exists&quot;);</b>
 &nbsp;        }
 &nbsp;
+<b class="fc">&nbsp;        List&lt;LeaveRequest&gt; AllLeaves = repoLeave.findLeavesForMonth(employee.getId(),year,month);</b>
 &nbsp;
-<b class="nc">&nbsp;        List&lt;LeaveRequest&gt; AllLeaves = repoLeave.findLeavesForMonth(employee.getId(),year,month);</b>
+<b class="fc">&nbsp;        List&lt;LeaveRequest&gt;leaves = AllLeaves.stream().filter(le -&gt; le.getStatus() != LeaveStatus.REJECTED &amp;&amp; le.getStatus() != LeaveStatus.CANCELLED).toList();</b>
 &nbsp;
-<b class="nc">&nbsp;        List&lt;LeaveRequest&gt;leaves = AllLeaves.stream().filter(le -&gt; le.getStatus() != LeaveStatus.REJECTED &amp;&amp; le.getStatus() != LeaveStatus.CANCELLED).toList();</b>
+<b class="fc">&nbsp;        Map&lt;LeaveType,Double&gt; leaveDaysByType = new HashMap&lt;&gt;();</b>
 &nbsp;
-<b class="nc">&nbsp;        Map&lt;LeaveType,Double&gt; leaveDaysByType = new HashMap&lt;&gt;();</b>
-&nbsp;
-<b class="nc">&nbsp;        for(LeaveRequest lr : leaves){</b>
-<b class="nc">&nbsp;            LeaveType type = lr.getLeaveType();</b>
-<b class="nc">&nbsp;            double days = calculateLeaveDaysInMonth(lr,year,month);</b>
-<b class="nc">&nbsp;            leaveDaysByType.merge(type,days,Double::sum);</b>
+<b class="fc">&nbsp;        for(LeaveRequest lr : leaves){</b>
+<b class="fc">&nbsp;            LeaveType type = lr.getLeaveType();</b>
+<b class="fc">&nbsp;            double days = calculateLeaveDaysInMonth(lr,year,month);</b>
+<b class="fc">&nbsp;            leaveDaysByType.merge(type,days,Double::sum);</b>
 &nbsp;        }
 &nbsp;
-<b class="nc">&nbsp;        double paidLeave = 0;</b>
-<b class="nc">&nbsp;        double unpaidLeave = 0;</b>
+<b class="fc">&nbsp;        double paidLeave = 0;</b>
+<b class="fc">&nbsp;        double unpaidLeave = 0;</b>
 &nbsp;
 &nbsp;        /*
 &nbsp;         * With this we calculate how much paid leave and unpaid leave is taken by employee,
 &nbsp;         * and also update the leave balance of that employee in EmployeeBalance Table
 &nbsp;        */
-<b class="nc">&nbsp;        for(Map.Entry&lt;LeaveType,Double&gt; entry : leaveDaysByType.entrySet()){</b>
-<b class="nc">&nbsp;            LeaveType type = entry.getKey();</b>
-<b class="nc">&nbsp;            double monthDays = entry.getValue();</b>
+<b class="fc">&nbsp;        for(Map.Entry&lt;LeaveType,Double&gt; entry : leaveDaysByType.entrySet()){</b>
+<b class="fc">&nbsp;            LeaveType type = entry.getKey();</b>
+<b class="fc">&nbsp;            double monthDays = entry.getValue();</b>
 &nbsp;
 &nbsp;            // EmployeeLeaveBalance balance = repoBalance.findByEmployee_IdAndYearAndLeaveType(empId,year,type);
 &nbsp;            // Removed updating balance here to prevent double counting
 &nbsp;
-<b class="nc">&nbsp;            if(type == LeaveType.UNPAID){</b>
-<b class="nc">&nbsp;                unpaidLeave += monthDays;</b>
+<b class="pc">&nbsp;            if(type == LeaveType.UNPAID){</b>
+<b class="fc">&nbsp;                unpaidLeave += monthDays;</b>
 &nbsp;            } else {
 <b class="nc">&nbsp;                paidLeave += monthDays;</b>
 &nbsp;            }
 &nbsp;        }
 &nbsp;
-<b class="nc">&nbsp;        int workingDays = YearMonth.of(year, month).lengthOfMonth();</b>
+<b class="fc">&nbsp;        double perDaySalary = employee.getBaseSalary() / 30;</b>
 &nbsp;
-<b class="nc">&nbsp;        double perDaySalary = employee.getBaseSalary() / workingDays;</b>
-<b class="nc">&nbsp;        double deduction = unpaidLeave * perDaySalary;</b>
+<b class="fc">&nbsp;        double paidLeaveEncashmentAmount = 0.0;</b>
+<b class="fc">&nbsp;        double paidLeaveEncashmentDays = 0.0;</b>
 &nbsp;
-<b class="nc">&nbsp;        double netSalary = employee.getBaseSalary() - deduction;</b>
+<b class="fc">&nbsp;        if(month == 12){</b>
+<b class="fc">&nbsp;            double remainingPaidLeaves = repoBalance.getRemainingPaidLeave(employee.getId(),year,List.of(LeaveType.CASUAL,LeaveType.SICK));</b>
+<b class="fc">&nbsp;            paidLeaveEncashmentAmount = remainingPaidLeaves * perDaySalary;</b>
+<b class="fc">&nbsp;            paidLeaveEncashmentDays = remainingPaidLeaves;</b>
+&nbsp;        }
 &nbsp;
-<b class="nc">&nbsp;        SalarySlip slip = new SalarySlip();</b>
-<b class="nc">&nbsp;        slip.setEmployee(employee);</b>
-<b class="nc">&nbsp;        slip.setYear(year);</b>
-<b class="nc">&nbsp;        slip.setMonth(month);</b>
-<b class="nc">&nbsp;        slip.setGrossSalary(employee.getBaseSalary());</b>
-<b class="nc">&nbsp;        slip.setPaidLeaveDays(paidLeave);</b>
-<b class="nc">&nbsp;        slip.setUnpaidLeaveDays(unpaidLeave);</b>
-<b class="nc">&nbsp;        slip.setDeductions(deduction);</b>
-<b class="nc">&nbsp;        slip.setNetSalary(netSalary);</b>
-<b class="nc">&nbsp;        slip.setGeneratedAt(LocalDateTime.now());</b>
-<b class="nc">&nbsp;        slip.setLeaveRequests(leaves);</b>
+<b class="fc">&nbsp;        double deduction = unpaidLeave * perDaySalary;</b>
 &nbsp;
-<b class="nc">&nbsp;        repo.save(slip);</b>
+<b class="fc">&nbsp;        double netSalary = employee.getBaseSalary() + paidLeaveEncashmentAmount - deduction;</b>
 &nbsp;
-<b class="nc">&nbsp;        return Mapper.SalarySlipToDto(slip);</b>
+<b class="fc">&nbsp;        SalarySlip slip = new SalarySlip();</b>
+<b class="fc">&nbsp;        slip.setEmployee(employee);</b>
+<b class="fc">&nbsp;        slip.setYear(year);</b>
+<b class="fc">&nbsp;        slip.setMonth(month);</b>
+<b class="fc">&nbsp;        slip.setBaseSalary(employee.getBaseSalary());</b>
+<b class="fc">&nbsp;        slip.setPaidLeaveDays(paidLeave);</b>
+<b class="fc">&nbsp;        slip.setUnpaidLeaveDays(unpaidLeave);</b>
+<b class="fc">&nbsp;        slip.setDeductions(deduction);</b>
+<b class="fc">&nbsp;        slip.setNetSalary(netSalary);</b>
+<b class="fc">&nbsp;        slip.setGeneratedAt(LocalDateTime.now());</b>
+<b class="fc">&nbsp;        slip.setLeaveRequests(leaves);</b>
+<b class="fc">&nbsp;        slip.setTotalEarning(employee.getBaseSalary() + paidLeaveEncashmentAmount);</b>
+<b class="fc">&nbsp;        slip.setPaidLeaveEncashmentAmount(paidLeaveEncashmentAmount);</b>
+<b class="fc">&nbsp;        slip.setPaidLeaveEncashmentDays(paidLeaveEncashmentDays);</b>
+&nbsp;
+<b class="fc">&nbsp;        repo.save(slip);</b>
+&nbsp;
+<b class="fc">&nbsp;        return Mapper.SalarySlipToDto(slip);</b>
 &nbsp;    }
 &nbsp;
 &nbsp;    /*
@@ -245,16 +237,16 @@ Current scope:     <a href="../../index.html">all classes</a>
 &nbsp;
 &nbsp;    public double calculateLeaveDaysInMonth(LeaveRequest lr,int year,int month){
 &nbsp;
-<b class="nc">&nbsp;        LocalDate monthStart = YearMonth.of(year,month).atDay(1);</b>
-<b class="nc">&nbsp;        LocalDate monthEnd = YearMonth.of(year,month).atEndOfMonth();</b>
+<b class="fc">&nbsp;        LocalDate monthStart = YearMonth.of(year,month).atDay(1);</b>
+<b class="fc">&nbsp;        LocalDate monthEnd = YearMonth.of(year,month).atEndOfMonth();</b>
 &nbsp;
-<b class="nc">&nbsp;        LocalDate leaveStart = lr.getFromDate();</b>
-<b class="nc">&nbsp;        LocalDate leaveEnd = lr.getToDate();</b>
+<b class="fc">&nbsp;        LocalDate leaveStart = lr.getFromDate();</b>
+<b class="fc">&nbsp;        LocalDate leaveEnd = lr.getToDate();</b>
 &nbsp;
-<b class="nc">&nbsp;        LocalDate effectiveStart = leaveStart.isAfter(monthStart)? leaveStart : monthStart;</b>
-<b class="nc">&nbsp;        LocalDate effectiveEnd = leaveEnd.isBefore(monthEnd)? leaveEnd : monthEnd;</b>
+<b class="fc">&nbsp;        LocalDate effectiveStart = leaveStart.isAfter(monthStart)? leaveStart : monthStart;</b>
+<b class="fc">&nbsp;        LocalDate effectiveEnd = leaveEnd.isBefore(monthEnd)? leaveEnd : monthEnd;</b>
 &nbsp;
-<b class="nc">&nbsp;        return ChronoUnit.DAYS.between(effectiveStart,effectiveEnd);</b>
+<b class="fc">&nbsp;        return ChronoUnit.DAYS.between(effectiveStart,effectiveEnd) + 1;</b>
 &nbsp;
 &nbsp;    }
 &nbsp;}
@@ -281,7 +273,7 @@ Current scope:     <a href="../../index.html">all classes</a>
 
 <div class="footer">
     
-    <div style="float:right;">generated on 2025-12-30 15:43</div>
+    <div style="float:right;">generated on 2026-01-22 13:19</div>
 </div>
 </body>
 </html>

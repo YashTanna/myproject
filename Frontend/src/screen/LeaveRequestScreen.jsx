@@ -13,6 +13,7 @@ import { createLeaveRequest } from '../api/api';
 
 const AddLeaveScreen = ({ navigation }) => {
   const [leaveType, setLeaveType] = useState('');
+  const [leaveDuration, setLeaveDuration] = useState('FULL');
   const [fromDate, setFromDate] = useState(new Date());
   const [toDate, setToDate] = useState(new Date());
   const [reason, setReason] = useState('');
@@ -20,6 +21,7 @@ const AddLeaveScreen = ({ navigation }) => {
   const [showToDatePicker, setShowToDatePicker] = useState(false);
 
   const leaveTypes = ['CASUAL', 'SICK', 'UNPAID'];
+  const leaveDurations = ['FULL', 'HALF'];
 
   const formatDate = date => {
     const year = date.getFullYear();
@@ -40,7 +42,9 @@ const AddLeaveScreen = ({ navigation }) => {
     setShowFromDatePicker(false);
     if (selectedDate) {
       setFromDate(selectedDate);
-      if (selectedDate > toDate) {
+      if (leaveDuration === 'HALF') {
+        setToDate(selectedDate);
+      } else if (selectedDate > toDate) {
         setToDate(selectedDate);
       }
     }
@@ -50,6 +54,14 @@ const AddLeaveScreen = ({ navigation }) => {
     setShowToDatePicker(false);
     if (selectedDate) {
       setToDate(selectedDate);
+    }
+  };
+
+  const handleDurationChange = duration => {
+    setLeaveDuration(duration);
+    // If switching to HALF day, set toDate same as fromDate
+    if (duration === 'HALF') {
+      setToDate(fromDate);
     }
   };
 
@@ -66,8 +78,10 @@ const AddLeaveScreen = ({ navigation }) => {
     const leaveData = {
       leaveType,
       fromDate: formatDate(fromDate),
-      toDate: formatDate(toDate),
+      toDate:
+        leaveDuration === 'HALF' ? formatDate(fromDate) : formatDate(toDate),
       reason: reason.trim(),
+      leaveDuration,
     };
 
     try {
@@ -124,13 +138,40 @@ const AddLeaveScreen = ({ navigation }) => {
           </View>
         </View>
 
+        <View style={styles.section}>
+          <Text style={styles.label}>Leave Duration</Text>
+          <View style={styles.leaveTypeContainer}>
+            {leaveDurations.map(duration => (
+              <TouchableOpacity
+                key={duration}
+                style={[
+                  styles.leaveTypeButton,
+                  leaveDuration === duration && styles.leaveTypeButtonActive,
+                ]}
+                onPress={() => handleDurationChange(duration)}
+              >
+                <Text
+                  style={[
+                    styles.leaveTypeText,
+                    leaveDuration === duration && styles.leaveTypeTextActive,
+                  ]}
+                >
+                  {duration === 'FULL' ? 'Full Day' : 'Half Day'}
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+        </View>
+
         <View style={styles.card}>
           <View style={styles.dateRow}>
             <TouchableOpacity
               style={styles.dateItem}
               onPress={() => setShowFromDatePicker(true)}
             >
-              <Text style={styles.dateLabel}>From</Text>
+              <Text style={styles.dateLabel}>
+                {leaveDuration === 'HALF' ? 'Date' : 'From'}
+              </Text>
               <View style={styles.dateValueContainer}>
                 <Text style={styles.dateValue}>
                   {formatDisplayDate(fromDate)}
@@ -138,19 +179,23 @@ const AddLeaveScreen = ({ navigation }) => {
               </View>
             </TouchableOpacity>
 
-            <Text style={styles.arrow}>→</Text>
+            {leaveDuration === 'FULL' && (
+              <>
+                <Text style={styles.arrow}>→</Text>
 
-            <TouchableOpacity
-              style={styles.dateItem}
-              onPress={() => setShowToDatePicker(true)}
-            >
-              <Text style={styles.dateLabel}>To</Text>
-              <View style={styles.dateValueContainer}>
-                <Text style={styles.dateValue}>
-                  {formatDisplayDate(toDate)}
-                </Text>
-              </View>
-            </TouchableOpacity>
+                <TouchableOpacity
+                  style={styles.dateItem}
+                  onPress={() => setShowToDatePicker(true)}
+                >
+                  <Text style={styles.dateLabel}>To</Text>
+                  <View style={styles.dateValueContainer}>
+                    <Text style={styles.dateValue}>
+                      {formatDisplayDate(toDate)}
+                    </Text>
+                  </View>
+                </TouchableOpacity>
+              </>
+            )}
           </View>
         </View>
 
@@ -164,7 +209,7 @@ const AddLeaveScreen = ({ navigation }) => {
           />
         )}
 
-        {showToDatePicker && (
+        {showToDatePicker && leaveDuration === 'FULL' && (
           <DateTimePicker
             value={toDate}
             mode="date"

@@ -5,7 +5,7 @@
 <html id="htmlId">
 <head>
   <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
-  <title>Coverage Report > GenerateSalarySlipRequestDto</title>
+  <title>Coverage Report > ChangePasswordDto</title>
   <style type="text/css">
     @import "../../css/coverage.css";
     @import "../../css/idea.min.css";
@@ -22,14 +22,14 @@ Current scope:     <a href="../../index.html">all classes</a>
     <a href="../index.html">com.Backend.Management.App.dto</a>
 </div>
 
-<h1>Coverage Summary for Class: GenerateSalarySlipRequestDto (com.Backend.Management.App.dto)</h1>
+<h1>Coverage Summary for Class: ChangePasswordDto (com.Backend.Management.App.dto)</h1>
 
 <table class="coverageStats">
 <tr>
   <th class="name">Class</th>
 </tr>
 <tr>
-  <td class="name">GenerateSalarySlipRequestDto</td>
+  <td class="name">ChangePasswordDto</td>
 </tr>
 
 </table>
@@ -41,22 +41,26 @@ Current scope:     <a href="../../index.html">all classes</a>
 <pre>
 <code class="sourceCode" id="sourceCode">&nbsp;package com.Backend.Management.App.dto;
 &nbsp;
-&nbsp;import jakarta.validation.constraints.NotNull;
-&nbsp;import jakarta.validation.constraints.Positive;
-&nbsp;import jakarta.validation.constraints.PositiveOrZero;
-&nbsp;import lombok.Data;
+&nbsp;import jakarta.validation.constraints.NotBlank;
+&nbsp;import jakarta.validation.constraints.Size;
+&nbsp;import lombok.AllArgsConstructor;
+&nbsp;import lombok.Getter;
+&nbsp;import lombok.NoArgsConstructor;
+&nbsp;import lombok.Setter;
 &nbsp;
-&nbsp;@Data
-&nbsp;public class GenerateSalarySlipRequestDto {
+&nbsp;@Getter
+&nbsp;@Setter
+&nbsp;@AllArgsConstructor
+&nbsp;@NoArgsConstructor
+&nbsp;public class ChangePasswordDto {
 &nbsp;
-&nbsp;    @NotNull(message = &quot;Employee Id can not be null&quot;)
-&nbsp;    private Long emoloyeeId;
+&nbsp;    @NotBlank(message = &quot;Current password can not be null&quot;)
+&nbsp;    private String currentPassword;
 &nbsp;
-&nbsp;    @Positive(message = &quot;Year must be Positive&quot;)
-&nbsp;    private int year;
+&nbsp;    @NotBlank(message = &quot;New Password can not be null&quot;)
+&nbsp;    @Size(min = 5, max = 20, message = &quot;Password must be minimum of 5 letters and maximum of 20 letters&quot;)
+&nbsp;    private String newPassword;
 &nbsp;
-&nbsp;    @Positive(message = &quot;Month must be Positive&quot;)
-&nbsp;    private int month;
 &nbsp;}
 </code>
 </pre>
@@ -81,7 +85,7 @@ Current scope:     <a href="../../index.html">all classes</a>
 
 <div class="footer">
     
-    <div style="float:right;">generated on 2025-12-30 15:43</div>
+    <div style="float:right;">generated on 2026-01-22 13:19</div>
 </div>
 </body>
 </html>

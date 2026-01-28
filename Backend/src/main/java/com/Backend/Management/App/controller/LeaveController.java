@@ -8,7 +8,6 @@ import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.coyote.BadRequestException;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
@@ -39,11 +38,11 @@ public class LeaveController {
     @PreAuthorize("hasRole('EMPLOYEE')")
     @PostMapping("/request")
     public ResponseEntity<LeaveRequestDto> createLeaveRequest(@RequestBody @Valid CreateLeaveRequestDto dto, Principal principal) throws BadRequestException {
-        return ResponseEntity.ok(service.createLeaveRequest(serviceEmployee.getIdByEmail(principal.getName()),dto));
+        return ResponseEntity.ok(service.createLeaveRequest(serviceEmployee.getIdByEmail(principal.getName()), dto));
     }
 
     @GetMapping("/show")
-    public ResponseEntity<List<LeaveRequestDto>> showAllLeaveRequest(Principal principal){
+    public ResponseEntity<List<LeaveRequestDto>> showAllLeaveRequest(Principal principal) {
         return ResponseEntity.ok(service.getAllLeaveRequest(serviceEmployee.getIdByEmail(principal.getName())));
     }
 
@@ -53,30 +52,30 @@ public class LeaveController {
         return ResponseEntity.ok(service.cancelLeave(id));
     }
 
-    @PreAuthorize("hasRole('HOD','HR')")
+    @PreAuthorize("hasAnyRole('HOD','HR')")
     @GetMapping("/pending")
     public ResponseEntity<List<LeaveRequestDto>> getPendingLeave() throws AccessDeniedException {
         return ResponseEntity.ok(service.getAllPendingLeaves());
     }
 
     @GetMapping("/pending/hod")
-    public ResponseEntity<List<LeaveRequestDto>> getPendingLeaveOfHod(Authentication authentication){
+    public ResponseEntity<List<LeaveRequestDto>> getPendingLeaveOfHod(Authentication authentication) {
 //        log.info("Authentication : {}", authentication);
-        System.out.println("Authentication : "+authentication);
+        System.out.println("Authentication : " + authentication);
         return ResponseEntity.ok(service.getHodLeaveByDepartment(authentication));
     }
 
-    @PreAuthorize("hasAnyRole('HOD','HR')")
-    @PostMapping("/approve")
-    public ResponseEntity<LeaveApprovalDto> approveLeave(@RequestBody @Valid CreateLeaveApprovalDto dto, Authentication authentication) throws BadRequestException {
-        boolean isHod = hasRole(authentication);
-        LeaveApprovalDto res;
+    @PreAuthorize("hasAnyRole('HOD')")
+    @PostMapping("/approve-hod")
+    public ResponseEntity<LeaveApprovalDto> approveLeaveByHOD(@RequestBody @Valid CreateLeaveApprovalDto dto, Authentication authentication) throws BadRequestException {
+        LeaveApprovalDto res = serviceApprove.approveLeaveByHOD(dto, authentication);
+        return ResponseEntity.ok(res);
+    }
 
-        if(isHod){
-            res = serviceApprove.approveLeaveByHOD(dto,authentication);
-        }else{
-            res = serviceApprove.approveLeaveByHR(dto,authentication);
-        }
+    @PreAuthorize("hasAnyRole('HR')")
+    @PostMapping("/approve-hr")
+    public ResponseEntity<LeaveApprovalDto> approveLeaveByHR(@RequestBody @Valid CreateLeaveApprovalDto dto, Authentication authentication) throws BadRequestException {
+        LeaveApprovalDto res = serviceApprove.approveLeaveByHR(dto, authentication);
         return ResponseEntity.ok(res);
     }
 
@@ -90,9 +89,9 @@ public class LeaveController {
     public ResponseEntity<List<MonthlyLeaveReportDto>> getMonthlyLeaveReport(
             @RequestParam(name = "month") int month,
             @RequestParam(name = "year") int year
-    ){
+    ) {
 //        return ResponseEntity.ok(serviceApprove.getMonthlyReport(Integer.parseInt(month),Integer.parseInt(year)));
-        return ResponseEntity.ok(serviceApprove.getMonthlyReport(month,year));
+        return ResponseEntity.ok(serviceApprove.getMonthlyReport(month, year));
     }
 
 }

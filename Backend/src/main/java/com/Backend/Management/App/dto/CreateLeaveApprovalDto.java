@@ -24,7 +24,7 @@ public class CreateLeaveApprovalDto {
     @Future(message = "Selected date must be future date")
     private LocalDate approvedTo;
 
-    private int approvedDays;
+    private double approvedDays;
 
     @NotNull(message = "Rejected can not be null")
     private boolean rejected;

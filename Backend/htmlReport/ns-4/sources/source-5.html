@@ -52,18 +52,18 @@ Current scope:     <a href="../../index.html">all classes</a>
 </td>
 <td class="coverageStat">
   <span class="percent">
-    33.3%
+    100%
   </span>
   <span class="absValue">
-    (1/3)
+    (3/3)
   </span>
 </td>
 <td class="coverageStat">
   <span class="percent">
-    50%
+    100%
   </span>
   <span class="absValue">
-    (2/4)
+    (4/4)
   </span>
 </td>
 </tr>
@@ -101,13 +101,13 @@ Current scope:     <a href="../../index.html">all classes</a>
 &nbsp;    @PreAuthorize(&quot;hasAnyRole(&#39;ADMIN&#39;)&quot;)
 &nbsp;    @PostMapping(&quot;/add&quot;)
 &nbsp;    public ResponseEntity&lt;LeavePolicy&gt; createPolicy(@RequestBody LeavePolicy policy){
-<b class="nc">&nbsp;        return ResponseEntity.ok(service.createLeavePolicy(policy));</b>
+<b class="fc">&nbsp;        return ResponseEntity.ok(service.createLeavePolicy(policy));</b>
 &nbsp;    }
 &nbsp;
 &nbsp;    @PreAuthorize(&quot;hasAnyRole(&#39;EMPLOYEE&#39;,&#39;ADMIN&#39;,&#39;HR&#39;,&#39;HOD&#39;)&quot;)
 &nbsp;    @GetMapping(&quot;/show&quot;)
 &nbsp;    public ResponseEntity&lt;List&lt;LeavePolicy&gt;&gt; showAllPolicy(){
-<b class="nc">&nbsp;        return ResponseEntity.ok(service.showAllPolicy());</b>
+<b class="fc">&nbsp;        return ResponseEntity.ok(service.showAllPolicy());</b>
 &nbsp;    }
 &nbsp;
 &nbsp;}
@@ -134,7 +134,7 @@ Current scope:     <a href="../../index.html">all classes</a>
 
 <div class="footer">
     
-    <div style="float:right;">generated on 2025-12-30 15:43</div>
+    <div style="float:right;">generated on 2026-01-22 13:19</div>
 </div>
 </body>
 </html>

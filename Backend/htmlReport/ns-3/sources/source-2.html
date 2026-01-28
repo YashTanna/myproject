@@ -56,26 +56,26 @@ Current scope:     <a href="../../index.html">all classes</a>
 </td>
 <td class="coverageStat">
   <span class="percent">
-    5.3%
+    36.8%
   </span>
   <span class="absValue">
-    (1/19)
+    (7/19)
   </span>
 </td>
 <td class="coverageStat">
   <span class="percent">
-    0%
+    4.5%
   </span>
   <span class="absValue">
-    (0/22)
+    (1/22)
   </span>
 </td>
 <td class="coverageStat">
   <span class="percent">
-    7.5%
+    39.6%
   </span>
   <span class="absValue">
-    (15/199)
+    (80/202)
   </span>
 </td>
 </tr>
@@ -128,20 +128,20 @@ Current scope:     <a href="../../index.html">all classes</a>
 &nbsp;     * It Maps LeaveApproval to LeaveApprovalDto
 &nbsp;     */
 &nbsp;    public static LeaveApprovalDto LeaveApprovalToDto(LeaveApproval approval){
-<b class="nc">&nbsp;        LeaveApprovalDto dto = new LeaveApprovalDto();</b>
-<b class="nc">&nbsp;        dto.setId(approval.getId());</b>
-<b class="nc">&nbsp;        dto.setApproverId(approval.getApprover().getId());</b>
-<b class="nc">&nbsp;        dto.setLeaveRequestId(approval.getLeaveRequest().getId());</b>
-<b class="nc">&nbsp;        dto.setApprovedFrom(approval.getApprovedFrom());</b>
-<b class="nc">&nbsp;        dto.setApprovedTo(approval.getApprovedTo());</b>
-<b class="nc">&nbsp;        dto.setApprovedDays(approval.getApprovedDays());</b>
-<b class="nc">&nbsp;        dto.setRejected(approval.isRejected());</b>
-<b class="nc">&nbsp;        dto.setComment(approval.getComment());</b>
-<b class="nc">&nbsp;        dto.setApprovedAt(approval.getApprovedAt());</b>
-<b class="nc">&nbsp;        dto.setResultingStatus(approval.getResultingStatus());</b>
-<b class="nc">&nbsp;        dto.setApprovedPaidDays(approval.getApprovedPaidDays());</b>
-<b class="nc">&nbsp;        dto.setApprovedUnpaidDays(approval.getApprovedUnpaidDays());</b>
-<b class="nc">&nbsp;        return dto;</b>
+<b class="fc">&nbsp;        LeaveApprovalDto dto = new LeaveApprovalDto();</b>
+<b class="fc">&nbsp;        dto.setId(approval.getId());</b>
+<b class="fc">&nbsp;        dto.setApproverId(approval.getApprover().getId());</b>
+<b class="fc">&nbsp;        dto.setLeaveRequestId(approval.getLeaveRequest().getId());</b>
+<b class="fc">&nbsp;        dto.setApprovedFrom(approval.getApprovedFrom());</b>
+<b class="fc">&nbsp;        dto.setApprovedTo(approval.getApprovedTo());</b>
+<b class="fc">&nbsp;        dto.setApprovedDays(approval.getApprovedDays());</b>
+<b class="fc">&nbsp;        dto.setRejected(approval.isRejected());</b>
+<b class="fc">&nbsp;        dto.setComment(approval.getComment());</b>
+<b class="fc">&nbsp;        dto.setApprovedAt(approval.getApprovedAt());</b>
+<b class="fc">&nbsp;        dto.setResultingStatus(approval.getResultingStatus());</b>
+<b class="fc">&nbsp;        dto.setApprovedPaidDays(approval.getApprovedPaidDays());</b>
+<b class="fc">&nbsp;        dto.setApprovedUnpaidDays(approval.getApprovedUnpaidDays());</b>
+<b class="fc">&nbsp;        return dto;</b>
 &nbsp;    }
 &nbsp;
 &nbsp;    /*
@@ -161,32 +161,35 @@ Current scope:     <a href="../../index.html">all classes</a>
 &nbsp;     * It Maps Salary Slip to SalarySlipDto
 &nbsp;     */
 &nbsp;    public static SalarySlipDto SalarySlipToDto(SalarySlip slip){
-<b class="nc">&nbsp;        SalarySlipDto dto = new SalarySlipDto();</b>
-<b class="nc">&nbsp;        dto.setId(slip.getId());</b>
-<b class="nc">&nbsp;        dto.setEmployeeId(slip.getEmployee().getId());</b>
-<b class="nc">&nbsp;        dto.setYear(slip.getYear());</b>
-<b class="nc">&nbsp;        dto.setMonth(slip.getMonth());</b>
-<b class="nc">&nbsp;        dto.setGrossSalary(slip.getGrossSalary());</b>
-<b class="nc">&nbsp;        dto.setPaidLeaveDays(slip.getPaidLeaveDays());</b>
-<b class="nc">&nbsp;        dto.setUnpaidLeaveDays(slip.getUnpaidLeaveDays());</b>
-<b class="nc">&nbsp;        dto.setDeduction(slip.getDeductions());</b>
-<b class="nc">&nbsp;        dto.setNetSalary(slip.getNetSalary());</b>
-<b class="nc">&nbsp;        dto.setGeneratedAt(slip.getGeneratedAt());</b>
-<b class="nc">&nbsp;        dto.setLeaveRequests(slip.getLeaveRequests().stream().map(Mapper::LeaveRequestToMinimal).toList());</b>
-<b class="nc">&nbsp;        return dto;</b>
+<b class="fc">&nbsp;        SalarySlipDto dto = new SalarySlipDto();</b>
+<b class="fc">&nbsp;        dto.setId(slip.getId());</b>
+<b class="fc">&nbsp;        dto.setEmployeeId(slip.getEmployee().getId());</b>
+<b class="fc">&nbsp;        dto.setYear(slip.getYear());</b>
+<b class="fc">&nbsp;        dto.setMonth(slip.getMonth());</b>
+<b class="fc">&nbsp;        dto.setPaidLeaveDays(slip.getPaidLeaveDays());</b>
+<b class="fc">&nbsp;        dto.setUnpaidLeaveDays(slip.getUnpaidLeaveDays());</b>
+<b class="fc">&nbsp;        dto.setDeduction(slip.getDeductions());</b>
+<b class="fc">&nbsp;        dto.setNetSalary(slip.getNetSalary());</b>
+<b class="fc">&nbsp;        dto.setGeneratedAt(slip.getGeneratedAt());</b>
+<b class="fc">&nbsp;        dto.setLeaveRequests(slip.getLeaveRequests().stream().map(Mapper::LeaveRequestToMinimal).toList());</b>
+<b class="fc">&nbsp;        dto.setBaseSalary(slip.getBaseSalary());</b>
+<b class="fc">&nbsp;        dto.setTotalEarning(slip.getTotalEarning());</b>
+<b class="fc">&nbsp;        dto.setPaidLeaveEncashmentAmount(slip.getPaidLeaveEncashmentAmount());</b>
+<b class="fc">&nbsp;        dto.setPaidLeaveEncashmentDays(slip.getPaidLeaveEncashmentDays());</b>
+<b class="fc">&nbsp;        return dto;</b>
 &nbsp;    }
 &nbsp;
 &nbsp;    /*
 &nbsp;     * It maps LeaveRequest object into LeaveRequestMinimalDto
 &nbsp;     * */
 &nbsp;    public static LeaveRequestMinimalDto LeaveRequestToMinimal(LeaveRequest request){
-<b class="nc">&nbsp;        LeaveRequestMinimalDto dto = new LeaveRequestMinimalDto();</b>
-<b class="nc">&nbsp;        dto.setId(request.getId());</b>
-<b class="nc">&nbsp;        dto.setLeaveType(request.getLeaveType());</b>
-<b class="nc">&nbsp;        dto.setFromDate(request.getFromDate());</b>
-<b class="nc">&nbsp;        dto.setToDate(request.getToDate());</b>
-<b class="nc">&nbsp;        dto.setApprovedDays(request.getApprovedDays());</b>
-<b class="nc">&nbsp;        return dto;</b>
+<b class="fc">&nbsp;        LeaveRequestMinimalDto dto = new LeaveRequestMinimalDto();</b>
+<b class="fc">&nbsp;        dto.setId(request.getId());</b>
+<b class="fc">&nbsp;        dto.setLeaveType(request.getLeaveType());</b>
+<b class="fc">&nbsp;        dto.setFromDate(request.getFromDate());</b>
+<b class="fc">&nbsp;        dto.setToDate(request.getToDate());</b>
+<b class="fc">&nbsp;        dto.setApprovedDays(request.getApprovedDays());</b>
+<b class="fc">&nbsp;        return dto;</b>
 &nbsp;    }
 &nbsp;
 &nbsp;    /*
@@ -194,27 +197,27 @@ Current scope:     <a href="../../index.html">all classes</a>
 &nbsp;     * */
 &nbsp;
 &nbsp;    public static EmployeeDto EmployeeToDto(Employee employee){
-<b class="nc">&nbsp;        EmployeeDto dto = new EmployeeDto();</b>
-<b class="nc">&nbsp;        dto.setId(employee.getId());</b>
-<b class="nc">&nbsp;        dto.setFirstName(employee.getFirstName());</b>
-<b class="nc">&nbsp;        dto.setLastName(employee.getLastName());</b>
-<b class="nc">&nbsp;        dto.setEmail(employee.getEmail());</b>
-<b class="nc">&nbsp;        dto.setPhone(employee.getPhone());</b>
+<b class="fc">&nbsp;        EmployeeDto dto = new EmployeeDto();</b>
+<b class="fc">&nbsp;        dto.setId(employee.getId());</b>
+<b class="fc">&nbsp;        dto.setFirstName(employee.getFirstName());</b>
+<b class="fc">&nbsp;        dto.setLastName(employee.getLastName());</b>
+<b class="fc">&nbsp;        dto.setEmail(employee.getEmail());</b>
+<b class="fc">&nbsp;        dto.setPhone(employee.getPhone());</b>
 &nbsp;//        dto.setProfilePhoto(employee.getProfilePhoto());
-<b class="nc">&nbsp;        dto.setActive(employee.isActive());</b>
-<b class="nc">&nbsp;        dto.setDepartment(employee.getDepartment());</b>
-<b class="nc">&nbsp;        dto.setDesignation(employee.getDesignation());</b>
-<b class="nc">&nbsp;        dto.setEmployeeCode(employee.getEmployeeCode());</b>
-<b class="nc">&nbsp;        dto.setDateOfJoining(employee.getDateOfJoining());</b>
-<b class="nc">&nbsp;        dto.setDateOfBirth(employee.getDateOfBirth());</b>
-<b class="nc">&nbsp;        dto.setGender(employee.getGender());</b>
-<b class="nc">&nbsp;        dto.setBaseSalary(employee.getBaseSalary());</b>
-<b class="nc">&nbsp;        dto.setRole(employee.getRole());</b>
-<b class="nc">&nbsp;        dto.setAddress(addressToDto(employee.getAddress()));</b>
-<b class="nc">&nbsp;        dto.setManagerDto(EmployeeToManagerDto(employee.getManager()));</b>
-<b class="nc">&nbsp;        dto.setSubordinates(employee.getSubordinates().stream().map(Mapper::EmployeeToSubordinatorDto).toList());</b>
-<b class="nc">&nbsp;        dto.setEmergencyContact(employee.getEmergencyContacts().stream().map(Mapper::ContactToDto).toList());</b>
-<b class="nc">&nbsp;        return dto;</b>
+<b class="fc">&nbsp;        dto.setActive(employee.isActive());</b>
+<b class="fc">&nbsp;        dto.setDepartment(employee.getDepartment());</b>
+<b class="fc">&nbsp;        dto.setDesignation(employee.getDesignation());</b>
+<b class="fc">&nbsp;        dto.setEmployeeCode(employee.getEmployeeCode());</b>
+<b class="fc">&nbsp;        dto.setDateOfJoining(employee.getDateOfJoining());</b>
+<b class="fc">&nbsp;        dto.setDateOfBirth(employee.getDateOfBirth());</b>
+<b class="fc">&nbsp;        dto.setGender(employee.getGender());</b>
+<b class="fc">&nbsp;        dto.setBaseSalary(employee.getBaseSalary());</b>
+<b class="fc">&nbsp;        dto.setRole(employee.getRole());</b>
+<b class="fc">&nbsp;        dto.setAddress(addressToDto(employee.getAddress()));</b>
+<b class="fc">&nbsp;        dto.setManagerDto(EmployeeToManagerDto(employee.getManager()));</b>
+<b class="fc">&nbsp;        dto.setSubordinates(employee.getSubordinates().stream().map(Mapper::EmployeeToSubordinatorDto).toList());</b>
+<b class="fc">&nbsp;        dto.setEmergencyContact(employee.getEmergencyContacts().stream().map(Mapper::ContactToDto).toList());</b>
+<b class="fc">&nbsp;        return dto;</b>
 &nbsp;    }
 &nbsp;
 &nbsp;    public static EmployeeResponseDto EmployeeToResponseDto(Employee employee){
@@ -247,20 +250,20 @@ Current scope:     <a href="../../index.html">all classes</a>
 &nbsp;     * This is the helper method to convert Address to AddressDto. It will be use in EmployeeToDto method
 &nbsp;     * */
 &nbsp;    private static AddressDto addressToDto(Address address){
-<b class="nc">&nbsp;        AddressDto dto = new AddressDto();</b>
-<b class="nc">&nbsp;        dto.setStreet(address.getStreet());</b>
-<b class="nc">&nbsp;        dto.setCity(address.getCity());</b>
-<b class="nc">&nbsp;        dto.setState(address.getState());</b>
-<b class="nc">&nbsp;        dto.setPincode(address.getPincode());</b>
-<b class="nc">&nbsp;        dto.setCountry(address.getCountry());</b>
-<b class="nc">&nbsp;        return dto;</b>
+<b class="fc">&nbsp;        AddressDto dto = new AddressDto();</b>
+<b class="fc">&nbsp;        dto.setStreet(address.getStreet());</b>
+<b class="fc">&nbsp;        dto.setCity(address.getCity());</b>
+<b class="fc">&nbsp;        dto.setState(address.getState());</b>
+<b class="fc">&nbsp;        dto.setPincode(address.getPincode());</b>
+<b class="fc">&nbsp;        dto.setCountry(address.getCountry());</b>
+<b class="fc">&nbsp;        return dto;</b>
 &nbsp;    }
 &nbsp;
 &nbsp;    /*
 &nbsp;     * This is the helper method to convert Address to AddressDto. It will be use in EmployeeToDto method
 &nbsp;     * */
 &nbsp;    private static ManagerDto EmployeeToManagerDto(Employee employee){
-<b class="nc">&nbsp;        if(employee == null)    return null;</b>
+<b class="pc">&nbsp;        if(employee == null)    return null;</b>
 &nbsp;
 <b class="nc">&nbsp;        ManagerDto dto = new ManagerDto();</b>
 <b class="nc">&nbsp;        dto.setId(employee.getId());</b>
@@ -447,7 +450,7 @@ Current scope:     <a href="../../index.html">all classes</a>
 
 <div class="footer">
     
-    <div style="float:right;">generated on 2025-12-30 15:43</div>
+    <div style="float:right;">generated on 2026-01-22 13:19</div>
 </div>
 </body>
 </html>

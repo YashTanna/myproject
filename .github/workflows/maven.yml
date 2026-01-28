@@ -10,22 +10,46 @@ name: Java CI with Maven
 
 on:
   push:
-    branches: ["main"]
+    branches:
+      - "main"
+      - "test/**"
   pull_request:
-    branches: ["main"]
+    branches:
+      - "main"
 
 jobs:
   build:
     runs-on: ubuntu-latest
 
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_DATABASE: leave_management_test
+          MYSQL_ROOT_PASSWORD: root
+        ports:
+          - 3306:3306
+
+        options: >-
+          --health-cmd="mysqladmin ping"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=5
+
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout code
+        uses: actions/checkout@v4
+
       - name: Set up JDK 17
-        uses: actions/setup-java@v4
+        uses: actions/checkout@v4
         with:
           java-version: "17"
           distribution: "temurin"
           cache: maven
-      - name: Build with Maven
+
+      - name: Run unit + integration tests (CI Profile)
         working-directory: Backend
-        run: mvn clean install
+        run: mvn clean verify -Pci
+        env:
+          MYSQL_USER: root
+          MYSQL_PASSWORD: root

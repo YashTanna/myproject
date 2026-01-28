@@ -108,68 +108,69 @@ Current scope:     <a href="../../index.html">all classes</a>
 &nbsp;
 &nbsp;    @PreAuthorize(&quot;hasAnyRole(&#39;ADMIN&#39;,&#39;HR&#39;)&quot;)
 &nbsp;    @PostMapping(&quot;/add&quot;)
-&nbsp;    public ResponseEntity&lt;EmployeeDto&gt; addEmployee(@RequestBody @Valid EmployeeDto dto){
+&nbsp;    public ResponseEntity&lt;EmployeeDto&gt; addEmployee(@RequestBody @Valid EmployeeDto dto) {
 <b class="nc">&nbsp;        dto.setPasswordHash(encoder.encode(dto.getPasswordHash()));</b>
-<b class="nc">&nbsp;        System.out.println(&quot;Inside Controller &quot;+dto);</b>
+<b class="nc">&nbsp;        System.out.println(&quot;Inside Controller &quot; + dto);</b>
 <b class="nc">&nbsp;        return ResponseEntity.ok(service.createEmployee(dto));</b>
 &nbsp;    }
 &nbsp;
 &nbsp;    @PreAuthorize(&quot;hasAnyRole(&#39;ADMIN&#39;,&#39;HR&#39;)&quot;)
 &nbsp;    @GetMapping(&quot;/{empId}&quot;)
-&nbsp;    public ResponseEntity&lt;EmployeeDto&gt; getEmployeeById(@PathVariable Long empId){
+&nbsp;    public ResponseEntity&lt;EmployeeDto&gt; getEmployeeById(@PathVariable Long empId) {
 <b class="nc">&nbsp;        return ResponseEntity.ok(service.findEmployeeById(empId));</b>
 &nbsp;    }
 &nbsp;
 &nbsp;    @PreAuthorize(&quot;hasAnyRole(&#39;ADMIN&#39;,&#39;HR&#39;)&quot;)
 &nbsp;    @GetMapping
-&nbsp;    public ResponseEntity&lt;List&lt;EmployeeMinimalView&gt;&gt; getAllEmployee(){
+&nbsp;    public ResponseEntity&lt;List&lt;EmployeeMinimalView&gt;&gt; getAllEmployee() {
 <b class="nc">&nbsp;        return ResponseEntity.ok(service.getAllMinimal());</b>
 &nbsp;    }
 &nbsp;
 &nbsp;    @PreAuthorize(&quot;hasAnyRole(&#39;ADMIN&#39;)&quot;)
 &nbsp;    @GetMapping(&quot;/{id}/details&quot;)
-&nbsp;    public ResponseEntity&lt;EmployeeDto&gt; getEmployeeDetails(@PathVariable Long id){
+&nbsp;    public ResponseEntity&lt;EmployeeDto&gt; getEmployeeDetails(@PathVariable Long id) {
 <b class="nc">&nbsp;        return ResponseEntity.ok(service.getEmployeeFullDetail(id));</b>
 &nbsp;    }
 &nbsp;
 &nbsp;    @PreAuthorize(&quot;hasAnyRole(&#39;ADMIN&#39;,&#39;HR&#39;)&quot;)
 &nbsp;    @DeleteMapping(&quot;/{empId}&quot;)
-&nbsp;    public ResponseEntity&lt;EmployeeDto&gt; deleteEmployee(@PathVariable Long empId){
+&nbsp;    public ResponseEntity&lt;EmployeeDto&gt; deleteEmployee(@PathVariable Long empId) {
 <b class="nc">&nbsp;        return ResponseEntity.ok(service.deleteEmployee(empId));</b>
 &nbsp;    }
 &nbsp;
 &nbsp;    @PreAuthorize(&quot;hasAnyRole(&#39;ADMIN&#39;,&#39;HR&#39;,&#39;EMPLOYEE&#39;,&#39;HOD&#39;)&quot;)
 &nbsp;    @GetMapping(&quot;/profile&quot;)
-&nbsp;    public ResponseEntity&lt;EmployeeDto&gt; showOwnDetail(Principal principal){
+&nbsp;    public ResponseEntity&lt;EmployeeDto&gt; showOwnDetail(Principal principal) {
 <b class="nc">&nbsp;        return ResponseEntity.ok(service.findEmployeeByEmail(principal.getName()));</b>
 &nbsp;    }
 &nbsp;
 &nbsp;    @PreAuthorize(&quot;hasAnyRole(&#39;ADMIN&#39;,&#39;HR&#39;,&#39;EMPLOYEE&#39;,&#39;HOD&#39;)&quot;)
 &nbsp;    @PatchMapping(&quot;/change-password&quot;)
-&nbsp;    public ResponseEntity&lt;Map&lt;String,String&gt;&gt; changePassword(@RequestBody @Valid ChangePasswordDto dto, Principal principal) throws BadRequestException {
-<b class="nc">&nbsp;        Map&lt;String,String&gt; res = new HashMap&lt;String,String&gt;();</b>
-<b class="nc">&nbsp;        res.put(&quot;message&quot;,&quot;Password changed Successfully&quot;);</b>
+&nbsp;    @ResponseBody
+<b class="nc">&nbsp;    public ResponseEntity&lt;Map&lt;String, String&gt;&gt; changePassword(@RequestBody @Valid ChangePasswordDto dto, Principal principal) throws BadRequestException {</b>
+<b class="nc">&nbsp;        Map&lt;String, String&gt; res = new HashMap&lt;String, String&gt;();</b>
+<b class="nc">&nbsp;        res.put(&quot;message&quot;, &quot;Password changed Successfully&quot;);</b>
 <b class="nc">&nbsp;        service.updatePassword(service.getIdByEmail(principal.getName()), dto);</b>
-<b class="nc">&nbsp;        return ResponseEntity.ok(res);</b>
+&nbsp;        return ResponseEntity.ok(res);
 &nbsp;    }
 &nbsp;
 &nbsp;    @PreAuthorize(&quot;hasAnyRole(&#39;ADMIN&#39;)&quot;)
 &nbsp;    @GetMapping(&quot;/manager&quot;)
-&nbsp;    public ResponseEntity&lt;List&lt;ManagerDto&gt;&gt; getAllManager(){
-<b class="nc">&nbsp;        return ResponseEntity.ok(service.getAllManager());</b>
+<b class="nc">&nbsp;    public ResponseEntity&lt;List&lt;ManagerDto&gt;&gt; getAllManager() {</b>
+&nbsp;        return ResponseEntity.ok(service.getAllManager());
 &nbsp;    }
 &nbsp;
 &nbsp;    @PreAuthorize(&quot;hasAnyRole(&#39;ADMIN&#39;,&#39;HR&#39;,&#39;EMPLOYEE&#39;,&#39;HOD&#39;,&#39;MANAGER&#39;)&quot;)
 &nbsp;    @GetMapping(&quot;/subordinators&quot;)
-&nbsp;    public ResponseEntity&lt;List&lt;SubordinateDto&gt;&gt; getAllSubOrdinators(Principal principal){
+<b class="nc">&nbsp;    public ResponseEntity&lt;List&lt;SubordinateDto&gt;&gt; getAllSubOrdinators(Principal principal) {</b>
 <b class="nc">&nbsp;        List&lt;SubordinateDto&gt; dtos = service.getAllSubordinators(service.getIdByEmail(principal.getName()));</b>
-<b class="nc">&nbsp;        return ResponseEntity.ok(dtos);</b>
+&nbsp;        return ResponseEntity.ok(dtos);
 &nbsp;    }
 &nbsp;
 &nbsp;    @PatchMapping(&quot;/me/profile&quot;)
-&nbsp;    public ResponseEntity&lt;EmployeeDto&gt; updateProfileByUser(@RequestBody UpdateMyProfile dto,Principal principal){
+<b class="nc">&nbsp;    public ResponseEntity&lt;EmployeeDto&gt; updateProfileByUser(@RequestBody UpdateMyProfile dto, Principal principal) {</b>
 <b class="nc">&nbsp;        Long empId = service.getIdByEmail(principal.getName());</b>
-<b class="nc">&nbsp;        return ResponseEntity.ok(service.updateMyProfile(empId,dto));</b>
+&nbsp;        return ResponseEntity.ok(service.updateMyProfile(empId, dto));
 &nbsp;    }
 &nbsp;}
 </code>
@@ -195,7 +196,7 @@ Current scope:     <a href="../../index.html">all classes</a>
 
 <div class="footer">
     
-    <div style="float:right;">generated on 2025-12-30 15:43</div>
+    <div style="float:right;">generated on 2026-01-22 13:19</div>
 </div>
 </body>
 </html>

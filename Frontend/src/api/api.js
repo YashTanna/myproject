@@ -67,8 +67,10 @@ export const getPendingLeavesForHod = async () => {
   return response.data;
 };
 
-export const approveLeave = async payLoad => {
-  const response = await apiClient.post('/leaves/approve', payLoad);
+export const approveLeave = async (payLoad, userRole) => {
+  const action = userRole === 'HOD' ? 'approve-hod' : 'approve-hr';
+
+  const response = await apiClient.post(`/leaves/${action}`, payLoad);
   return response.data;
 };
 

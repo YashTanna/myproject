@@ -5,7 +5,7 @@
 <html id="htmlId">
 <head>
   <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
-  <title>Coverage Report > LeaveSummaryDto</title>
+  <title>Coverage Report > EmployeeResponseDto</title>
   <style type="text/css">
     @import "../../css/coverage.css";
     @import "../../css/idea.min.css";
@@ -22,14 +22,14 @@ Current scope:     <a href="../../index.html">all classes</a>
     <a href="../index.html">com.Backend.Management.App.dto</a>
 </div>
 
-<h1>Coverage Summary for Class: LeaveSummaryDto (com.Backend.Management.App.dto)</h1>
+<h1>Coverage Summary for Class: EmployeeResponseDto (com.Backend.Management.App.dto)</h1>
 
 <table class="coverageStats">
 <tr>
   <th class="name">Class</th>
 </tr>
 <tr>
-  <td class="name">LeaveSummaryDto</td>
+  <td class="name">EmployeeResponseDto</td>
 </tr>
 
 </table>
@@ -41,26 +41,54 @@ Current scope:     <a href="../../index.html">all classes</a>
 <pre>
 <code class="sourceCode" id="sourceCode">&nbsp;package com.Backend.Management.App.dto;
 &nbsp;
-&nbsp;import com.Backend.Management.App.model.LeaveType;
-&nbsp;import jakarta.validation.constraints.NotNull;
-&nbsp;import jakarta.validation.constraints.Positive;
-&nbsp;import jakarta.validation.constraints.PositiveOrZero;
+&nbsp;import com.Backend.Management.App.model.Gender;
+&nbsp;import com.Backend.Management.App.model.Role;
 &nbsp;import lombok.Data;
+&nbsp;import lombok.ToString;
+&nbsp;
+&nbsp;import java.time.LocalDate;
+&nbsp;import java.util.List;
+&nbsp;import java.util.Set;
 &nbsp;
 &nbsp;@Data
-&nbsp;public class LeaveSummaryDto {
+&nbsp;@ToString(exclude = {&quot;manager&quot;, &quot;subordinates&quot;})
+&nbsp;public class EmployeeResponseDto {
 &nbsp;
-&nbsp;    @NotNull(message = &quot;Leave type can not be null&quot;)
-&nbsp;    private LeaveType leaveType;
+&nbsp;    private Long id;
 &nbsp;
-&nbsp;    @PositiveOrZero(message = &quot;Allocated Days must be positive or zero&quot;)
-&nbsp;    private int allocatedDays;
+&nbsp;    private String firstName;
 &nbsp;
-&nbsp;    @PositiveOrZero(message = &quot;Used Days must be positive or zero&quot;)
-&nbsp;    private int usedDays;
+&nbsp;    private String lastName;
 &nbsp;
-&nbsp;    @PositiveOrZero(message = &quot;Remaining Days must be positive or zero&quot;)
-&nbsp;    private int remainingDays;
+&nbsp;    private String email;
+&nbsp;
+&nbsp;    private String phone;
+&nbsp;
+&nbsp;    private String department;
+&nbsp;
+&nbsp;    private String designation;
+&nbsp;
+&nbsp;    private String employeeCode;
+&nbsp;
+&nbsp;    private LocalDate dateOfJoining;
+&nbsp;
+&nbsp;    private LocalDate dateOfBirth;
+&nbsp;
+&nbsp;    private Gender gender;
+&nbsp;
+&nbsp;    private double baseSalary;
+&nbsp;
+&nbsp;    private Set&lt;Role&gt; role;
+&nbsp;
+&nbsp;    private AddressDto address;
+&nbsp;
+&nbsp;    private boolean active;
+&nbsp;
+&nbsp;    private List&lt;EmergencyContactDto&gt; emergencyContact;
+&nbsp;
+&nbsp;    private ManagerDto manager;
+&nbsp;
+&nbsp;    private List&lt;SubordinateDto&gt; subordinates;
 &nbsp;
 &nbsp;}
 </code>
@@ -86,7 +114,7 @@ Current scope:     <a href="../../index.html">all classes</a>
 
 <div class="footer">
     
-    <div style="float:right;">generated on 2025-12-30 15:43</div>
+    <div style="float:right;">generated on 2026-01-22 13:19</div>
 </div>
 </body>
 </html>

@@ -1,5 +1,6 @@
 package com.Backend.Management.App.dto;
 
+import com.Backend.Management.App.model.LeaveDuration;
 import com.Backend.Management.App.model.LeaveStatus;
 import com.Backend.Management.App.model.LeaveType;
 import jakarta.validation.constraints.Future;
@@ -51,13 +52,15 @@ public class LeaveRequestDto {
     @NotNull(message = "Requested At can not be null")
     private LocalDateTime requestedAt;
 
-//    @NotNull(message = "Approval  can not be null")
+    private LeaveDuration leaveDuration;
+
+    //    @NotNull(message = "Approval  can not be null")
     private List<LeaveApprovalDto> approvalDto;
 
     public LeaveRequestDto(Long id, Long employeeId, String name, String department,
                            LeaveType leaveType, LocalDate fromDate, LocalDate toDate,
                            String reason, double requestedDays, LeaveStatus status,
-                           LocalDateTime requestedAt) {
+                           LocalDateTime requestedAt, LeaveDuration leaveDuration) {
         this.id = id;
         this.employeeId = employeeId;
         this.name = name;
@@ -69,6 +72,7 @@ public class LeaveRequestDto {
         this.requestedDays = requestedDays;
         this.status = status;
         this.requestedAt = requestedAt;
+        this.leaveDuration = leaveDuration;
     }
 
 

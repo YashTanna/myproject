@@ -5,7 +5,7 @@
 <html id="htmlId">
 <head>
   <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
-  <title>Coverage Report > CreateLeaveRequestDto</title>
+  <title>Coverage Report > EmployeeMinimalView</title>
   <style type="text/css">
     @import "../../css/coverage.css";
     @import "../../css/idea.min.css";
@@ -22,14 +22,14 @@ Current scope:     <a href="../../index.html">all classes</a>
     <a href="../index.html">com.Backend.Management.App.dto</a>
 </div>
 
-<h1>Coverage Summary for Class: CreateLeaveRequestDto (com.Backend.Management.App.dto)</h1>
+<h1>Coverage Summary for Class: EmployeeMinimalView (com.Backend.Management.App.dto)</h1>
 
 <table class="coverageStats">
 <tr>
   <th class="name">Class</th>
 </tr>
 <tr>
-  <td class="name">CreateLeaveRequestDto</td>
+  <td class="name">EmployeeMinimalView</td>
 </tr>
 
 </table>
@@ -41,34 +41,20 @@ Current scope:     <a href="../../index.html">all classes</a>
 <pre>
 <code class="sourceCode" id="sourceCode">&nbsp;package com.Backend.Management.App.dto;
 &nbsp;
-&nbsp;import com.Backend.Management.App.model.LeaveType;
-&nbsp;import jakarta.validation.constraints.Future;
-&nbsp;import jakarta.validation.constraints.NotBlank;
-&nbsp;import jakarta.validation.constraints.NotNull;
-&nbsp;import lombok.AllArgsConstructor;
-&nbsp;import lombok.Data;
-&nbsp;import lombok.NoArgsConstructor;
+&nbsp;import com.Backend.Management.App.model.Role;
 &nbsp;
-&nbsp;import java.time.LocalDate;
+&nbsp;import java.util.Set;
 &nbsp;
-&nbsp;@Data
-&nbsp;@AllArgsConstructor
-&nbsp;@NoArgsConstructor
-&nbsp;public class CreateLeaveRequestDto {
-&nbsp;
-&nbsp;    @NotNull(message = &quot;Leave type must not be null&quot;)
-&nbsp;    private LeaveType leaveType;
-&nbsp;
-&nbsp;    @NotNull(message = &quot;FromDate can not be null&quot;)
-&nbsp;    @Future(message = &quot;From date must be future date&quot;)
-&nbsp;    private LocalDate fromDate;
-&nbsp;
-&nbsp;    @NotNull(message = &quot;ToDate can not be null&quot;)
-&nbsp;    @Future(message = &quot;To date must be future date&quot;)
-&nbsp;    private LocalDate toDate;
-&nbsp;
-&nbsp;    @NotBlank(message = &quot;Reason must not be empty&quot;)
-&nbsp;    private String reason;
+&nbsp;public interface EmployeeMinimalView {
+&nbsp;    Long getId();
+&nbsp;    String getFirstName();
+&nbsp;    String getLastName();
+&nbsp;    String getEmail();
+&nbsp;    String getEmployeeCode();
+&nbsp;    String getDepartment();
+&nbsp;    String getDesignation();
+&nbsp;    Set&lt;Role&gt; getRole();
+&nbsp;    boolean isActive();
 &nbsp;}
 </code>
 </pre>
@@ -93,7 +79,7 @@ Current scope:     <a href="../../index.html">all classes</a>
 
 <div class="footer">
     
-    <div style="float:right;">generated on 2025-12-30 15:43</div>
+    <div style="float:right;">generated on 2026-01-22 13:19</div>
 </div>
 </body>
 </html>

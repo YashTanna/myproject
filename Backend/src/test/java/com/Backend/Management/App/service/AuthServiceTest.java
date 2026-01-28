@@ -57,10 +57,6 @@ class AuthServiceTest {
         employee.setRole(Set.of(Role.EMPLOYEE));
     }
 
-    // =========================================================
-    // verify
-    // =========================================================
-
     @Nested
     class VerifyTests {
 

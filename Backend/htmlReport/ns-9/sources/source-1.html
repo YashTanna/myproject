@@ -56,26 +56,26 @@ Current scope:     <a href="../../index.html">all classes</a>
 </td>
 <td class="coverageStat">
   <span class="percent">
-    50%
+    100%
   </span>
   <span class="absValue">
-    (1/2)
+    (2/2)
   </span>
 </td>
 <td class="coverageStat">
   <span class="percent">
-    0%
+    100%
   </span>
   <span class="absValue">
-    (0/2)
+    (2/2)
   </span>
 </td>
 <td class="coverageStat">
   <span class="percent">
-    33.3%
+    100%
   </span>
   <span class="absValue">
-    (4/12)
+    (13/13)
   </span>
 </td>
 </tr>
@@ -96,6 +96,8 @@ Current scope:     <a href="../../index.html">all classes</a>
 &nbsp;import com.Backend.Management.App.model.Employee;
 &nbsp;import com.Backend.Management.App.repository.EmployeeRepository;
 &nbsp;import org.springframework.security.authentication.AuthenticationManager;
+&nbsp;import org.springframework.security.authentication.BadCredentialsException;
+&nbsp;import org.springframework.security.authentication.InternalAuthenticationServiceException;
 &nbsp;import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 &nbsp;import org.springframework.security.core.Authentication;
 &nbsp;import org.springframework.stereotype.Service;
@@ -116,20 +118,25 @@ Current scope:     <a href="../../index.html">all classes</a>
 &nbsp;    }
 &nbsp;
 &nbsp;    public LoginResponseDto verify(LoginDto dto){
-<b class="nc">&nbsp;        Authentication auth = manager.authenticate(new UsernamePasswordAuthenticationToken(dto.getEmail(),dto.getPassword()));</b>
+&nbsp;        try
+&nbsp;        {
+<b class="fc">&nbsp;            Authentication auth = manager.authenticate(new UsernamePasswordAuthenticationToken(dto.getEmail(), dto.getPassword()));</b>
 &nbsp;
-<b class="nc">&nbsp;        if(!auth.isAuthenticated()){</b>
-<b class="nc">&nbsp;            throw new InvalidEmailPasswordException(&quot;Invalid Email or Password&quot;);</b>
+<b class="fc">&nbsp;            if (!auth.isAuthenticated()) {</b>
+<b class="fc">&nbsp;                throw new InvalidEmailPasswordException(&quot;Invalid Email or Password&quot;);</b>
+&nbsp;            }
+&nbsp;
+<b class="fc">&nbsp;            Employee employee = repo.findByEmail(dto.getEmail()).orElseThrow(() -&gt; new EmployeeNotFoundException(dto.getEmail()));</b>
+<b class="fc">&nbsp;            String token = service.generateToken(dto.getEmail(), employee.getRole());</b>
+&nbsp;
+<b class="fc">&nbsp;            String fullName = employee.getFirstName() + &quot; &quot; + employee.getLastName();</b>
+<b class="fc">&nbsp;            Long id = employee.getId();</b>
+&nbsp;
+&nbsp;
+<b class="fc">&nbsp;            return new LoginResponseDto(id, fullName, dto.getEmail(), employee.getRole(), token);</b>
+&nbsp;        }catch (BadCredentialsException | InternalAuthenticationServiceException e){
+<b class="fc">&nbsp;            throw new InvalidEmailPasswordException(&quot;Invalid Email or Password&quot;);</b>
 &nbsp;        }
-&nbsp;
-<b class="nc">&nbsp;        Employee employee = repo.findByEmail(dto.getEmail()).orElseThrow(() -&gt; new EmployeeNotFoundException(dto.getEmail()));</b>
-<b class="nc">&nbsp;        String token = service.generateToken(dto.getEmail(),employee.getRole());</b>
-&nbsp;
-<b class="nc">&nbsp;        String fullName = employee.getFirstName() + &quot; &quot; + employee.getLastName();</b>
-<b class="nc">&nbsp;        Long id = employee.getId();</b>
-&nbsp;
-&nbsp;
-<b class="nc">&nbsp;        return new LoginResponseDto(id,fullName,dto.getEmail(),employee.getRole(),token);</b>
 &nbsp;    }
 &nbsp;
 &nbsp;}
@@ -156,7 +163,7 @@ Current scope:     <a href="../../index.html">all classes</a>
 
 <div class="footer">
     
-    <div style="float:right;">generated on 2025-12-30 15:43</div>
+    <div style="float:right;">generated on 2026-01-22 13:19</div>
 </div>
 </body>
 </html>

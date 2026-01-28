@@ -5,7 +5,7 @@
 <html id="htmlId">
 <head>
   <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
-  <title>Coverage Report > LoginDto</title>
+  <title>Coverage Report > LoginResponseDto</title>
   <style type="text/css">
     @import "../../css/coverage.css";
     @import "../../css/idea.min.css";
@@ -22,14 +22,14 @@ Current scope:     <a href="../../index.html">all classes</a>
     <a href="../index.html">com.Backend.Management.App.dto</a>
 </div>
 
-<h1>Coverage Summary for Class: LoginDto (com.Backend.Management.App.dto)</h1>
+<h1>Coverage Summary for Class: LoginResponseDto (com.Backend.Management.App.dto)</h1>
 
 <table class="coverageStats">
 <tr>
   <th class="name">Class</th>
 </tr>
 <tr>
-  <td class="name">LoginDto</td>
+  <td class="name">LoginResponseDto</td>
 </tr>
 
 </table>
@@ -41,13 +41,25 @@ Current scope:     <a href="../../index.html">all classes</a>
 <pre>
 <code class="sourceCode" id="sourceCode">&nbsp;package com.Backend.Management.App.dto;
 &nbsp;
+&nbsp;import com.Backend.Management.App.model.Role;
 &nbsp;import jakarta.validation.constraints.NotBlank;
+&nbsp;import jakarta.validation.constraints.NotNull;
 &nbsp;import jakarta.validation.constraints.Pattern;
-&nbsp;import jakarta.validation.constraints.Size;
+&nbsp;import lombok.AllArgsConstructor;
 &nbsp;import lombok.Data;
+&nbsp;import lombok.NoArgsConstructor;
+&nbsp;
+&nbsp;import java.util.List;
+&nbsp;import java.util.Set;
 &nbsp;
 &nbsp;@Data
-&nbsp;public class LoginDto {
+&nbsp;@AllArgsConstructor
+&nbsp;@NoArgsConstructor
+&nbsp;public class LoginResponseDto {
+&nbsp;
+&nbsp;    private Long id;
+&nbsp;
+&nbsp;    private String name;
 &nbsp;
 &nbsp;    @Pattern(
 &nbsp;            regexp = &quot;^[A-Za-z0-9._%+-]+@atyantech\\.com$&quot;,
@@ -55,9 +67,11 @@ Current scope:     <a href="../../index.html">all classes</a>
 &nbsp;    )
 &nbsp;    private String email;
 &nbsp;
-&nbsp;    @NotBlank
-&nbsp;    @Size(min = 5,max = 20,message = &quot;Password must be minimum of 5 letters and maximum of 20 letters&quot;)
-&nbsp;    private String password;
+&nbsp;    @NotNull(message = &quot;Role can not be null&quot;)
+&nbsp;    private Set&lt;Role&gt; role;
+&nbsp;
+&nbsp;    @NotBlank(message = &quot;Token can not be empty&quot;)
+&nbsp;    private String token;
 &nbsp;
 &nbsp;}
 </code>
@@ -83,7 +97,7 @@ Current scope:     <a href="../../index.html">all classes</a>
 
 <div class="footer">
     
-    <div style="float:right;">generated on 2025-12-30 15:43</div>
+    <div style="float:right;">generated on 2026-01-22 13:19</div>
 </div>
 </body>
 </html>

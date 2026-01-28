@@ -1,5 +1,6 @@
 package com.Backend.Management.App.dto;
 
+import com.Backend.Management.App.model.LeaveDuration;
 import com.Backend.Management.App.model.LeaveType;
 import jakarta.validation.constraints.Future;
 import jakarta.validation.constraints.NotBlank;
@@ -25,6 +26,8 @@ public class CreateLeaveRequestDto {
     @NotNull(message = "ToDate can not be null")
     @Future(message = "To date must be future date")
     private LocalDate toDate;
+
+    private LeaveDuration leaveDuration;
 
     @NotBlank(message = "Reason must not be empty")
     private String reason;

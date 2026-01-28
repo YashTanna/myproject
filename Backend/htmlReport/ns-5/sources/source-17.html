@@ -5,7 +5,7 @@
 <html id="htmlId">
 <head>
   <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
-  <title>Coverage Report > EmployeeResponseDto</title>
+  <title>Coverage Report > GenerateSalarySlipRequestDto</title>
   <style type="text/css">
     @import "../../css/coverage.css";
     @import "../../css/idea.min.css";
@@ -22,14 +22,14 @@ Current scope:     <a href="../../index.html">all classes</a>
     <a href="../index.html">com.Backend.Management.App.dto</a>
 </div>
 
-<h1>Coverage Summary for Class: EmployeeResponseDto (com.Backend.Management.App.dto)</h1>
+<h1>Coverage Summary for Class: GenerateSalarySlipRequestDto (com.Backend.Management.App.dto)</h1>
 
 <table class="coverageStats">
 <tr>
   <th class="name">Class</th>
 </tr>
 <tr>
-  <td class="name">EmployeeResponseDto</td>
+  <td class="name">GenerateSalarySlipRequestDto</td>
 </tr>
 
 </table>
@@ -41,55 +41,22 @@ Current scope:     <a href="../../index.html">all classes</a>
 <pre>
 <code class="sourceCode" id="sourceCode">&nbsp;package com.Backend.Management.App.dto;
 &nbsp;
-&nbsp;import com.Backend.Management.App.model.Gender;
-&nbsp;import com.Backend.Management.App.model.Role;
+&nbsp;import jakarta.validation.constraints.NotNull;
+&nbsp;import jakarta.validation.constraints.Positive;
+&nbsp;import jakarta.validation.constraints.PositiveOrZero;
 &nbsp;import lombok.Data;
-&nbsp;import lombok.ToString;
-&nbsp;
-&nbsp;import java.time.LocalDate;
-&nbsp;import java.util.List;
-&nbsp;import java.util.Set;
 &nbsp;
 &nbsp;@Data
-&nbsp;@ToString(exclude = {&quot;manager&quot;, &quot;subordinates&quot;})
-&nbsp;public class EmployeeResponseDto {
+&nbsp;public class GenerateSalarySlipRequestDto {
 &nbsp;
-&nbsp;    private Long id;
+&nbsp;    @NotNull(message = &quot;Employee Id can not be null&quot;)
+&nbsp;    private Long emoloyeeId;
 &nbsp;
-&nbsp;    private String firstName;
+&nbsp;    @Positive(message = &quot;Year must be Positive&quot;)
+&nbsp;    private int year;
 &nbsp;
-&nbsp;    private String lastName;
-&nbsp;
-&nbsp;    private String email;
-&nbsp;
-&nbsp;    private String phone;
-&nbsp;
-&nbsp;    private String department;
-&nbsp;
-&nbsp;    private String designation;
-&nbsp;
-&nbsp;    private String employeeCode;
-&nbsp;
-&nbsp;    private LocalDate dateOfJoining;
-&nbsp;
-&nbsp;    private LocalDate dateOfBirth;
-&nbsp;
-&nbsp;    private Gender gender;
-&nbsp;
-&nbsp;    private double baseSalary;
-&nbsp;
-&nbsp;    private Set&lt;Role&gt; role;
-&nbsp;
-&nbsp;    private AddressDto address;
-&nbsp;
-&nbsp;    private boolean active;
-&nbsp;
-&nbsp;    private List&lt;EmergencyContactDto&gt; emergencyContact;
-&nbsp;
-&nbsp;    private ManagerDto manager;
-&nbsp;
-&nbsp;    private List&lt;SubordinateDto&gt; subordinates;
-&nbsp;
+&nbsp;    @Positive(message = &quot;Month must be Positive&quot;)
+&nbsp;    private int month;
 &nbsp;}
 </code>
 </pre>
@@ -114,7 +81,7 @@ Current scope:     <a href="../../index.html">all classes</a>
 
 <div class="footer">
     
-    <div style="float:right;">generated on 2025-12-30 15:43</div>
+    <div style="float:right;">generated on 2026-01-22 13:19</div>
 </div>
 </body>
 </html>
