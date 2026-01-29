@@ -858,7 +858,9 @@ const LeaveApprovalScreen = ({ navigation }) => {
                           <Text style={styles.daysInfoText}>
                             Approved Days:{' '}
                             <Text style={styles.daysInfoValue}>
-                              {approvedDays}
+                              {selectedLeave.requestedDays < approvedDays
+                                ? selectedLeave.requestedDays
+                                : approvedDays}
                             </Text>
                           </Text>
 
