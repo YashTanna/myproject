@@ -1,10 +1,19 @@
+# Help file
 HELP.md
+
+# Maven
 target/
 .mvn/wrapper/maven-wrapper.jar
+
+# Allow target folders inside src
 !**/src/main/**/target/
 !**/src/test/**/target/
+
+# Environment variables
 .env
-htmlReport
+
+# Reports
+htmlReport/
 
 ### STS ###
 .apt_generated
