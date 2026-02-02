@@ -276,6 +276,10 @@ const LeaveApprovalScreen = ({ navigation }) => {
   };
 
   const submitAction = async () => {
+    if (!user || !user.id) {
+      Alert.alert('Error', 'User session not found. Please log in again.');
+      return;
+    }
     // 1. Validation Logic
     if (actionType === 'REJECT') {
       if (!comment.trim()) {

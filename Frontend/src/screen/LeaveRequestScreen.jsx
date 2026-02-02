@@ -1,4 +1,3 @@
-import React, { useState } from 'react';
 import {
   View,
   Text,
@@ -10,6 +9,7 @@ import {
 } from 'react-native';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { createLeaveRequest } from '../api/api';
+import { useState } from 'react';
 
 const AddLeaveScreen = ({ navigation }) => {
   const [leaveType, setLeaveType] = useState('');
@@ -20,8 +20,13 @@ const AddLeaveScreen = ({ navigation }) => {
   const [showFromDatePicker, setShowFromDatePicker] = useState(false);
   const [showToDatePicker, setShowToDatePicker] = useState(false);
 
-  const leaveTypes = ['CASUAL', 'SICK', 'UNPAID'];
+  const leaveTypes = ['CL', 'SL', 'PL', 'LWP'];
   const leaveDurations = ['FULL', 'HALF'];
+
+  const getLeaveTypeText = type => {
+    const map = { CL: 'CL', SL: 'SL', PL: 'PL', LWP: 'LWP' };
+    return map[type] || type;
+  };
 
   const formatDate = date => {
     const year = date.getFullYear();
@@ -38,28 +43,30 @@ const AddLeaveScreen = ({ navigation }) => {
     });
   };
 
+  // ✅ Corrected handler for Android
   const onFromDateChange = (event, selectedDate) => {
-    setShowFromDatePicker(false);
-    if (selectedDate) {
+    setShowFromDatePicker(false); // Close picker immediately on Android
+
+    if (event.type === 'set' && selectedDate) {
       setFromDate(selectedDate);
-      if (leaveDuration === 'HALF') {
-        setToDate(selectedDate);
-      } else if (selectedDate > toDate) {
+      // Sync ToDate if it's now invalid or if it's a Half Day
+      if (leaveDuration === 'HALF' || selectedDate > toDate) {
         setToDate(selectedDate);
       }
     }
   };
 
+  // ✅ Corrected handler for Android
   const onToDateChange = (event, selectedDate) => {
-    setShowToDatePicker(false);
-    if (selectedDate) {
+    setShowToDatePicker(false); // Close picker immediately on Android
+
+    if (event.type === 'set' && selectedDate) {
       setToDate(selectedDate);
     }
   };
 
   const handleDurationChange = duration => {
     setLeaveDuration(duration);
-    // If switching to HALF day, set toDate same as fromDate
     if (duration === 'HALF') {
       setToDate(fromDate);
     }
@@ -85,21 +92,15 @@ const AddLeaveScreen = ({ navigation }) => {
     };
 
     try {
-      console.log('Leave Request Data:', leaveData);
-
       await createLeaveRequest(leaveData);
-
       Alert.alert('Success', 'Leave request submitted successfully!', [
         { text: 'OK', onPress: () => navigation.goBack() },
       ]);
     } catch (error) {
-      console.error('Leave request error:', error);
-
       const message =
         error?.response?.data?.message ||
         error?.message ||
-        'Something went wrong. Please try again.';
-
+        'Something went wrong.';
       Alert.alert('Error', message);
     }
   };
@@ -109,6 +110,7 @@ const AddLeaveScreen = ({ navigation }) => {
       <View style={styles.header}>
         <Text style={styles.headerTitle}>Take Leave</Text>
       </View>
+
       <ScrollView
         style={styles.scrollView}
         showsVerticalScrollIndicator={false}
@@ -131,7 +133,7 @@ const AddLeaveScreen = ({ navigation }) => {
                     leaveType === type && styles.leaveTypeTextActive,
                   ]}
                 >
-                  {type.charAt(0) + type.slice(1).toLowerCase()}
+                  {getLeaveTypeText(type)}
                 </Text>
               </TouchableOpacity>
             ))}
@@ -182,7 +184,6 @@ const AddLeaveScreen = ({ navigation }) => {
             {leaveDuration === 'FULL' && (
               <>
                 <Text style={styles.arrow}>→</Text>
-
                 <TouchableOpacity
                   style={styles.dateItem}
                   onPress={() => setShowToDatePicker(true)}
@@ -203,7 +204,7 @@ const AddLeaveScreen = ({ navigation }) => {
           <DateTimePicker
             value={fromDate}
             mode="date"
-            display="default"
+            display="calendar"
             onChange={onFromDateChange}
             minimumDate={new Date()}
           />
@@ -211,9 +212,9 @@ const AddLeaveScreen = ({ navigation }) => {
 
         {showToDatePicker && leaveDuration === 'FULL' && (
           <DateTimePicker
-            value={toDate}
+            value={toDate >= fromDate ? toDate : fromDate}
             mode="date"
-            display="default"
+            display="calendar"
             onChange={onToDateChange}
             minimumDate={fromDate}
           />

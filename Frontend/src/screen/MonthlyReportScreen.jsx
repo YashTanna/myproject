@@ -541,7 +541,7 @@ const MonthlyReportScreen = ({ navigation }) => {
         <View style={[styles.statCard, styles.statCardCasual]}>
           <MaterialIcons name="event-available" size={24} color="#4CAF50" />
           <Text style={styles.statValue}>{totals.casual}</Text>
-          <Text style={styles.statLabel}>Casual</Text>
+          <Text style={styles.statLabel}>CL</Text>
         </View>
 
         <View style={[styles.statCard, styles.statCardSick]}>
@@ -600,7 +600,7 @@ const MonthlyReportScreen = ({ navigation }) => {
                     />
                   </View>
                   <View>
-                    <Text style={styles.leaveStatLabel}>Casual</Text>
+                    <Text style={styles.leaveStatLabel}>CL</Text>
                     <Text style={styles.leaveStatValue}>
                       {employee.casualLeaves}
                     </Text>

@@ -1,29 +1,36 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 
-export const LeaveBalanceCard = ({ leaveType, allocatedDays, usedDays, remainingDays }) => {
+export const LeaveBalanceCard = ({
+  leaveType,
+  allocatedDays,
+  usedDays,
+  remainingDays,
+}) => {
   // Format leave type for display
-  const formatLeaveType = (type) => {
+  const formatLeaveType = type => {
     return type.charAt(0) + type.slice(1).toLowerCase();
   };
 
   return (
     <View style={styles.card}>
-      <Text style={styles.leaveType}>{formatLeaveType(leaveType)}</Text>
-      
+      <Text style={styles.leaveType}>{leaveType}</Text>
+
       <View style={styles.infoRow}>
         <View style={styles.infoItem}>
           <Text style={styles.value}>{allocatedDays}</Text>
           <Text style={styles.label}>Allocated</Text>
         </View>
-        
+
         <View style={styles.infoItem}>
           <Text style={styles.value}>{usedDays}</Text>
           <Text style={styles.label}>Used</Text>
         </View>
-        
+
         <View style={styles.infoItem}>
-          <Text style={[styles.value, styles.remainingValue]}>{remainingDays}</Text>
+          <Text style={[styles.value, styles.remainingValue]}>
+            {remainingDays}
+          </Text>
           <Text style={styles.label}>Remaining</Text>
         </View>
       </View>

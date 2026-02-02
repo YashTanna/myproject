@@ -8,6 +8,10 @@ const apiClient = axios.create({
   baseURL: 'http://10.0.2.2:8080',
 });
 
+// const apiClient = axios.create({
+//   baseURL: 'https://honorifically-uncitied-aron.ngrok-free.dev',
+// });
+
 apiClient.interceptors.request.use(async config => {
   const token = await AsyncStorage.getItem('token');
 
