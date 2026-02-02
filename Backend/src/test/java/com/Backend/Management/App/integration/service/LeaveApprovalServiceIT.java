@@ -74,7 +74,7 @@ class LeaveApprovalServiceIT extends BaseIntegrationTest {
 
         EmployeeLeaveBalance balance = new EmployeeLeaveBalance();
         balance.setEmployee(employee);
-        balance.setLeaveType(LeaveType.CASUAL);
+        balance.setLeaveType(LeaveType.CL);
         balance.setYear(LocalDate.now().getYear());
         balance.setAllocatedDays(10);
         balance.setUsedDays(0);
@@ -99,7 +99,7 @@ class LeaveApprovalServiceIT extends BaseIntegrationTest {
     private LeaveRequest createPendingLeave() {
         LeaveRequest lr = new LeaveRequest();
         lr.setEmployee(employee);
-        lr.setLeaveType(LeaveType.CASUAL);
+        lr.setLeaveType(LeaveType.CL);
         lr.setFromDate(LocalDate.now().plusDays(1));
         lr.setToDate(LocalDate.now().plusDays(3));
         lr.setRequestedDays(3);

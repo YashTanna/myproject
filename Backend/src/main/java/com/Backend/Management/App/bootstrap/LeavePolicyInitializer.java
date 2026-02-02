@@ -30,14 +30,16 @@ public class LeavePolicyInitializer implements ApplicationRunner {
             return;
         }
 
-        LeavePolicy casual = new LeavePolicy(null, LeaveType.CASUAL, true, 15);
-        LeavePolicy sick = new LeavePolicy(null, LeaveType.SICK, true, 15);
-        LeavePolicy unpaid = new LeavePolicy(null, LeaveType.UNPAID, false, 30);
+        LeavePolicy casual = new LeavePolicy(null, LeaveType.CL, true, 15);
+        LeavePolicy sick = new LeavePolicy(null, LeaveType.SL, true, 15);
+        LeavePolicy unpaid = new LeavePolicy(null, LeaveType.LWP, false, 30);
+        LeavePolicy pl = new LeavePolicy(null, LeaveType.PL, true, 0);
 
         leavePolicyRepository.saveAll(List.of(
                 casual,
                 sick,
-                unpaid
+                unpaid,
+                pl
         ));
 
         System.out.println("✅ Leave policies seeded");

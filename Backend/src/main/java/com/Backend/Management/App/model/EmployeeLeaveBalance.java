@@ -32,11 +32,15 @@ public class EmployeeLeaveBalance {
     @Column(nullable = false)
     private double usedDays;
 
+    @Column(nullable = false, columnDefinition = "double default 0.0")
+    private double accrualAccumulator;
+
     @Version
     private Long version;
 
     @PreUpdate
-    public void preUpdate() {}
+    public void preUpdate() {
+    }
 
     public double getRemainingDays() {
         return allocatedDays - usedDays;

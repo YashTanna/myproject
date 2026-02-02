@@ -90,11 +90,11 @@ public class LeaveRequestService {
         }
 
         // 6. Balance check
-        if (balance.getRemainingDays() < requestedDays) {
-            throw new BusinessException(
-                    "Insufficient Leave Balance. Available: " + balance.getRemainingDays()
-            );
-        }
+//        if (balance.getRemainingDays() < requestedDays) {
+//            throw new BusinessException(
+//                    "Insufficient Leave Balance. Available: " + balance.getRemainingDays()
+//            );
+//        }
 
         // 7. Fetch employee
         Employee emp = empRepo.findById(empId)
@@ -149,14 +149,14 @@ public class LeaveRequestService {
 
         EmployeeLeaveBalance balance = balanceRepo.findByLeaveTypeAndEmployeeIdAndYear(type, empId, 2026).orElseThrow(() -> new BalanceNotFoundException(empId, type));
 
-        if (request.getLeaveType() == LeaveType.UNPAID) {
+        if (request.getLeaveType() == LeaveType.LWP) {
             balance.setUsedDays(balance.getUsedDays() - approval.getApprovedDays());
         } else {
             if (approval.getApprovedUnpaidDays() == 0) {
                 balance.setUsedDays(balance.getUsedDays() - approval.getApprovedDays());
             } else {
                 balance.setUsedDays(balance.getUsedDays() - approval.getApprovedPaidDays());
-                EmployeeLeaveBalance balanceUnpaid = balanceRepo.findByLeaveTypeAndEmployeeIdAndYear(LeaveType.UNPAID, empId, 2026).orElseThrow(() -> new BalanceNotFoundException(empId, LeaveType.UNPAID));
+                EmployeeLeaveBalance balanceUnpaid = balanceRepo.findByLeaveTypeAndEmployeeIdAndYear(LeaveType.LWP, empId, 2026).orElseThrow(() -> new BalanceNotFoundException(empId, LeaveType.LWP));
                 balanceUnpaid.setUsedDays(balanceUnpaid.getUsedDays() - approval.getApprovedUnpaidDays());
                 balanceRepo.save(balanceUnpaid);
             }

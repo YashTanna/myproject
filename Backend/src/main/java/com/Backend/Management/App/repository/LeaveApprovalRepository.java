@@ -15,10 +15,10 @@ public interface LeaveApprovalRepository extends JpaRepository<LeaveApproval, Lo
                     e.id,
                     CONCAT(e.firstName, ' ', e.lastName),
                     e.department,
-                    CAST(SUM(CASE WHEN lr.leaveType = com.Backend.Management.App.model.LeaveType.CASUAL THEN la.approvedDays ELSE 0 END) AS integer),
-                    CAST(SUM(CASE WHEN lr.leaveType = com.Backend.Management.App.model.LeaveType.SICK THEN la.approvedDays ELSE 0 END) AS integer),
-                    CAST(SUM(CASE WHEN lr.leaveType = com.Backend.Management.App.model.LeaveType.UNPAID THEN la.approvedDays ELSE 0 END) AS integer),
-                    CAST(SUM(CASE WHEN lr.leaveType IN (com.Backend.Management.App.model.LeaveType.SICK, com.Backend.Management.App.model.LeaveType.CASUAL) THEN la.approvedDays ELSE 0 END) AS integer)
+                    CAST(SUM(CASE WHEN lr.leaveType = com.Backend.Management.App.model.LeaveType.CL THEN la.approvedDays ELSE 0 END) AS integer),
+                    CAST(SUM(CASE WHEN lr.leaveType = com.Backend.Management.App.model.LeaveType.SL THEN la.approvedDays ELSE 0 END) AS integer),
+                    CAST(SUM(CASE WHEN lr.leaveType = com.Backend.Management.App.model.LeaveType.LWP THEN la.approvedDays ELSE 0 END) AS integer),
+                    CAST(SUM(CASE WHEN lr.leaveType IN (com.Backend.Management.App.model.LeaveType.SL, com.Backend.Management.App.model.LeaveType.CL) THEN la.approvedDays ELSE 0 END) AS integer)
                 )
                 FROM LeaveApproval la
                 JOIN la.leaveRequest lr

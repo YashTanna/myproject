@@ -1,7 +1,6 @@
 package com.Backend.Management.App.service;
 
 import com.Backend.Management.App.dto.EmployeeLeaveBalanceDto;
-import com.Backend.Management.App.exception.BalanceNotFoundException;
 import com.Backend.Management.App.exception.EmployeeNotFoundException;
 import com.Backend.Management.App.model.*;
 import com.Backend.Management.App.repository.EmployeeLeaveBalanceRepository;
@@ -54,13 +53,13 @@ class EmployeeLeaveBalanceServiceTest {
         @Test
         void shouldCreateLeaveBalanceSuccessfully() {
             LeavePolicy policy = new LeavePolicy();
-            policy.setLeaveType(LeaveType.CASUAL);
+            policy.setLeaveType(LeaveType.CL);
             policy.setDefaultDaysPerYear(10);
 
-            when(repoPolicy.findByLeaveType(LeaveType.CASUAL)).thenReturn(policy);
+            when(repoPolicy.findByLeaveType(LeaveType.CL)).thenReturn(policy);
             when(repoEmployee.findById(1L)).thenReturn(Optional.of(employee));
 
-            service.createByLeaveType(1L, 2026, LeaveType.CASUAL);
+            service.createByLeaveType(1L, 2026, LeaveType.CL);
 
             verify(repo).save(any(EmployeeLeaveBalance.class));
         }
@@ -70,7 +69,7 @@ class EmployeeLeaveBalanceServiceTest {
             when(repoEmployee.findById(1L)).thenReturn(Optional.empty());
 
             assertThrows(EmployeeNotFoundException.class,
-                    () -> service.createByLeaveType(1L, 2026, LeaveType.CASUAL));
+                    () -> service.createByLeaveType(1L, 2026, LeaveType.CL));
         }
     }
 
@@ -90,11 +89,11 @@ class EmployeeLeaveBalanceServiceTest {
         @Test
         void shouldCreateBalancesForAllPolicies() {
             LeavePolicy casual = new LeavePolicy();
-            casual.setLeaveType(LeaveType.CASUAL);
+            casual.setLeaveType(LeaveType.CL);
             casual.setDefaultDaysPerYear(10);
 
             LeavePolicy sick = new LeavePolicy();
-            sick.setLeaveType(LeaveType.SICK);
+            sick.setLeaveType(LeaveType.SL);
             sick.setDefaultDaysPerYear(8);
 
             when(repoPolicy.findAll()).thenReturn(List.of(casual, sick));
@@ -147,10 +146,10 @@ class EmployeeLeaveBalanceServiceTest {
             balance.setAllocatedDays(10);
 
             when(repo.findByLeaveTypeAndEmployeeIdAndYear(
-                    LeaveType.CASUAL, 1L, 2026))
+                    LeaveType.CL, 1L, 2026))
                     .thenReturn(Optional.of(balance));
 
-            service.deductLeave(1L, LeaveType.CASUAL, 3);
+            service.deductLeave(1L, LeaveType.CL, 3);
 
             assertEquals(5, balance.getUsedDays());
             verify(repo).save(balance);
@@ -163,10 +162,10 @@ class EmployeeLeaveBalanceServiceTest {
             balance.setUsedDays(4);
 
             when(repo.findByLeaveTypeAndEmployeeIdAndYear(
-                    LeaveType.CASUAL, 1L, 2026))
+                    LeaveType.CL, 1L, 2026))
                     .thenReturn(Optional.of(balance));
 
-            service.deductAllRemainingLeave(1L, LeaveType.CASUAL);
+            service.deductAllRemainingLeave(1L, LeaveType.CL);
 
             assertEquals(10, balance.getUsedDays());
         }
@@ -177,7 +176,7 @@ class EmployeeLeaveBalanceServiceTest {
             balance.setUsedDays(1);
 
             when(repo.findByLeaveTypeAndEmployeeIdAndYear(
-                    LeaveType.UNPAID, 1L, 2026))
+                    LeaveType.LWP, 1L, 2026))
                     .thenReturn(Optional.of(balance));
 
             service.deductUnpaidLeave(1L, 2);
@@ -199,7 +198,7 @@ class EmployeeLeaveBalanceServiceTest {
             approval.setApprovedDays(3);
 
             LeaveRequest request = new LeaveRequest();
-            request.setLeaveType(LeaveType.CASUAL);
+            request.setLeaveType(LeaveType.CL);
             request.setEmployee(employee);
 
             EmployeeLeaveBalance paid = new EmployeeLeaveBalance();
@@ -207,7 +206,7 @@ class EmployeeLeaveBalanceServiceTest {
             paid.setUsedDays(2);
 
             when(repo.findByLeaveTypeAndEmployeeIdAndYear(
-                    LeaveType.CASUAL, 1L, 2026))
+                    LeaveType.CL, 1L, 2026))
                     .thenReturn(Optional.of(paid));
 
             service.processLeaveDeduction(approval, request, 2026);
@@ -223,7 +222,7 @@ class EmployeeLeaveBalanceServiceTest {
             approval.setApprovedDays(6);
 
             LeaveRequest request = new LeaveRequest();
-            request.setLeaveType(LeaveType.CASUAL);
+            request.setLeaveType(LeaveType.CL);
             request.setEmployee(employee);
 
             EmployeeLeaveBalance paid = new EmployeeLeaveBalance();
@@ -234,11 +233,11 @@ class EmployeeLeaveBalanceServiceTest {
             unpaid.setUsedDays(0);
 
             when(repo.findByLeaveTypeAndEmployeeIdAndYear(
-                    LeaveType.CASUAL, 1L, 2026))
+                    LeaveType.CL, 1L, 2026))
                     .thenReturn(Optional.of(paid));
 
             when(repo.findByLeaveTypeAndEmployeeIdAndYear(
-                    LeaveType.UNPAID, 1L, 2026))
+                    LeaveType.LWP, 1L, 2026))
                     .thenReturn(Optional.of(unpaid));
 
             service.processLeaveDeduction(approval, request, 2026);
@@ -253,7 +252,7 @@ class EmployeeLeaveBalanceServiceTest {
             approval.setApprovedDays(5);
 
             LeaveRequest request = new LeaveRequest();
-            request.setLeaveType(LeaveType.UNPAID);
+            request.setLeaveType(LeaveType.LWP);
             request.setEmployee(employee);
 
             EmployeeLeaveBalance unpaid = new EmployeeLeaveBalance();
@@ -261,7 +260,7 @@ class EmployeeLeaveBalanceServiceTest {
             unpaid.setUsedDays(1); // remaining = 1
 
             when(repo.findByLeaveTypeAndEmployeeIdAndYear(
-                    LeaveType.UNPAID, 1L, 2026))
+                    LeaveType.LWP, 1L, 2026))
                     .thenReturn(Optional.of(unpaid));
 
             assertThrows(IllegalArgumentException.class,

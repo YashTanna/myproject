@@ -54,7 +54,7 @@ class LeavePolicyControllerTest {
         @WithMockUser(roles = {"ADMIN"})
         void shouldCreateLeavePolicy() throws Exception {
             LeavePolicy policy = new LeavePolicy();
-            policy.setLeaveType(LeaveType.CASUAL);
+            policy.setLeaveType(LeaveType.CL);
             policy.setDefaultDaysPerYear(12);
 
             when(service.createLeavePolicy(any())).thenReturn(policy);

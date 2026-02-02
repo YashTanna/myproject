@@ -12,10 +12,10 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.modelmapper.ModelMapper;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.modelmapper.ModelMapper;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -97,7 +97,7 @@ class SalarySlipServiceTest {
         @Test
         void shouldCalculateUnpaidLeaveDeductionCorrectly() throws Exception {
             LeaveRequest unpaid = new LeaveRequest();
-            unpaid.setLeaveType(LeaveType.UNPAID);
+            unpaid.setLeaveType(LeaveType.LWP);
             unpaid.setStatus(LeaveStatus.APPROVED);
             unpaid.setFromDate(LocalDate.of(2026, 1, 10));
             unpaid.setToDate(LocalDate.of(2026, 1, 12)); // 3 days
@@ -140,7 +140,7 @@ class SalarySlipServiceTest {
             when(repoLeave.findLeavesForMonth(1L, 2026, 12))
                     .thenReturn(List.of());
             when(repoBalance.getRemainingPaidLeave(
-                    1L, 2026, List.of(LeaveType.CASUAL, LeaveType.SICK)))
+                    1L, 2026, List.of(LeaveType.CL, LeaveType.SL)))
                     .thenReturn(5.0);
 
             SalarySlipDto dto =

@@ -46,7 +46,7 @@ class LeaveRequestServiceIT extends BaseIntegrationTest {
 
         EmployeeLeaveBalance balance = new EmployeeLeaveBalance();
         balance.setEmployee(employee);
-        balance.setLeaveType(LeaveType.CASUAL);
+        balance.setLeaveType(LeaveType.CL);
         balance.setYear(LocalDate.now().getYear());
         balance.setAllocatedDays(5.0);
         balance.setUsedDays(0);
@@ -62,7 +62,7 @@ class LeaveRequestServiceIT extends BaseIntegrationTest {
         CreateLeaveRequestDto dto = new CreateLeaveRequestDto();
         dto.setFromDate(LocalDate.now().plusDays(1));
         dto.setToDate(LocalDate.now().plusDays(3));
-        dto.setLeaveType(LeaveType.CASUAL);
+        dto.setLeaveType(LeaveType.CL);
         dto.setLeaveDuration(LeaveDuration.FULL);
         dto.setReason("Vacation");
 
@@ -82,7 +82,7 @@ class LeaveRequestServiceIT extends BaseIntegrationTest {
         CreateLeaveRequestDto dto = new CreateLeaveRequestDto();
         dto.setFromDate(LocalDate.now().plusDays(1));
         dto.setToDate(LocalDate.now().plusDays(1));
-        dto.setLeaveType(LeaveType.CASUAL);
+        dto.setLeaveType(LeaveType.CL);
         dto.setLeaveDuration(LeaveDuration.HALF);
         dto.setReason("Personal");
 
@@ -101,7 +101,7 @@ class LeaveRequestServiceIT extends BaseIntegrationTest {
         CreateLeaveRequestDto dto = new CreateLeaveRequestDto();
         dto.setFromDate(LocalDate.now().plusDays(1));
         dto.setToDate(LocalDate.now().plusDays(2));
-        dto.setLeaveType(LeaveType.CASUAL);
+        dto.setLeaveType(LeaveType.CL);
         dto.setLeaveDuration(LeaveDuration.HALF);
 
         assertThrows(BusinessException.class, () ->
@@ -114,7 +114,7 @@ class LeaveRequestServiceIT extends BaseIntegrationTest {
         CreateLeaveRequestDto dto = new CreateLeaveRequestDto();
         dto.setFromDate(LocalDate.now().minusDays(1));
         dto.setToDate(LocalDate.now().minusDays(1));
-        dto.setLeaveType(LeaveType.CASUAL);
+        dto.setLeaveType(LeaveType.CL);
         dto.setLeaveDuration(LeaveDuration.FULL);
 
         assertThrows(BusinessException.class, () ->
@@ -128,7 +128,7 @@ class LeaveRequestServiceIT extends BaseIntegrationTest {
         CreateLeaveRequestDto first = new CreateLeaveRequestDto();
         first.setFromDate(LocalDate.now().plusDays(1));
         first.setToDate(LocalDate.now().plusDays(2));
-        first.setLeaveType(LeaveType.CASUAL);
+        first.setLeaveType(LeaveType.CL);
         first.setLeaveDuration(LeaveDuration.FULL);
 
         leaveRequestService.createLeaveRequest(employee.getId(), first);
@@ -137,7 +137,7 @@ class LeaveRequestServiceIT extends BaseIntegrationTest {
         CreateLeaveRequestDto second = new CreateLeaveRequestDto();
         second.setFromDate(LocalDate.now().plusDays(2));
         second.setToDate(LocalDate.now().plusDays(3));
-        second.setLeaveType(LeaveType.CASUAL);
+        second.setLeaveType(LeaveType.CL);
         second.setLeaveDuration(LeaveDuration.FULL);
 
         assertThrows(BusinessException.class, () ->
@@ -155,7 +155,7 @@ class LeaveRequestServiceIT extends BaseIntegrationTest {
 //        CreateLeaveRequestDto dto = new CreateLeaveRequestDto();
 //        dto.setFromDate(LocalDate.now().plusDays(1));
 //        dto.setToDate(LocalDate.now().plusDays(1));
-//        dto.setLeaveType(LeaveType.CASUAL);
+//        dto.setLeaveType(LeaveType.CL);
 //        dto.setLeaveDuration(LeaveDuration.HALF);
 //
 //        assertThrows(BusinessException.class, () ->
@@ -167,7 +167,7 @@ class LeaveRequestServiceIT extends BaseIntegrationTest {
     void shouldFail_whenLeaveBalanceInsufficient() {
         // 1. Setup specific insufficient balance
         EmployeeLeaveBalance balance = balanceRepository.findByLeaveTypeAndEmployeeIdAndYear(
-                LeaveType.CASUAL, employee.getId(), LocalDate.now().getYear()
+                LeaveType.CL, employee.getId(), LocalDate.now().getYear()
         ).orElseThrow();
 
         balance.setAllocatedDays(5.0);
@@ -178,7 +178,7 @@ class LeaveRequestServiceIT extends BaseIntegrationTest {
         CreateLeaveRequestDto dto = new CreateLeaveRequestDto();
         dto.setFromDate(LocalDate.now().plusDays(1));
         dto.setToDate(LocalDate.now().plusDays(1));
-        dto.setLeaveType(LeaveType.CASUAL);
+        dto.setLeaveType(LeaveType.CL);
         dto.setLeaveDuration(LeaveDuration.HALF);
 
         // 3. Execution & Assertion
@@ -194,7 +194,7 @@ class LeaveRequestServiceIT extends BaseIntegrationTest {
         CreateLeaveRequestDto dto = new CreateLeaveRequestDto();
         dto.setFromDate(LocalDate.now().plusDays(1));
         dto.setToDate(LocalDate.now().plusDays(1));
-        dto.setLeaveType(LeaveType.CASUAL);
+        dto.setLeaveType(LeaveType.CL);
 
         assertThrows(BusinessException.class, () ->
                 leaveRequestService.createLeaveRequest(employee.getId(), dto));

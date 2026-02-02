@@ -36,4 +36,3 @@ logging:
       Backend:
         Management:
           App: DEBUG
-

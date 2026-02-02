@@ -49,7 +49,7 @@ class EmployeeLeaveBalanceControllerTest {
     void shouldReturnLeaveBalanceForLoggedInUser() throws Exception {
 
         EmployeeLeaveBalanceDto dto = new EmployeeLeaveBalanceDto();
-        dto.setLeaveType(LeaveType.CASUAL);
+        dto.setLeaveType(LeaveType.CL);
         dto.setAllocatedDays(12);
         dto.setUsedDays(5);
 

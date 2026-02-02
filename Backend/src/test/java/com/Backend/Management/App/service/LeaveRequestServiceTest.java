@@ -53,7 +53,7 @@ class LeaveRequestServiceTest {
             CreateLeaveRequestDto dto = new CreateLeaveRequestDto();
             dto.setFromDate(LocalDate.now().plusDays(1));
             dto.setToDate(LocalDate.now().plusDays(3));
-            dto.setLeaveType(LeaveType.CASUAL);
+            dto.setLeaveType(LeaveType.CL);
             dto.setLeaveDuration(LeaveDuration.FULL);
             dto.setReason("Vacation");
 
@@ -68,7 +68,7 @@ class LeaveRequestServiceTest {
                     .thenReturn(List.of());
 
             when(balanceRepository.findByLeaveTypeAndEmployeeIdAndYear(
-                    eq(LeaveType.CASUAL), eq(empId), anyInt()))
+                    eq(LeaveType.CL), eq(empId), anyInt()))
                     .thenReturn(Optional.of(balance));
 
             when(employeeRepository.findById(empId))
@@ -91,7 +91,7 @@ class LeaveRequestServiceTest {
             CreateLeaveRequestDto dto = new CreateLeaveRequestDto();
             dto.setFromDate(LocalDate.now().plusDays(1));
             dto.setToDate(LocalDate.now().plusDays(1));
-            dto.setLeaveType(LeaveType.CASUAL);
+            dto.setLeaveType(LeaveType.CL);
             dto.setLeaveDuration(LeaveDuration.HALF);
             dto.setReason("Personal");
 
@@ -106,7 +106,7 @@ class LeaveRequestServiceTest {
                     .thenReturn(List.of());
 
             when(balanceRepository.findByLeaveTypeAndEmployeeIdAndYear(
-                    eq(LeaveType.CASUAL), eq(empId), anyInt()))
+                    eq(LeaveType.CL), eq(empId), anyInt()))
                     .thenReturn(Optional.of(balance));
 
             when(employeeRepository.findById(empId))
@@ -138,7 +138,7 @@ class LeaveRequestServiceTest {
             CreateLeaveRequestDto dto = new CreateLeaveRequestDto();
             dto.setFromDate(LocalDate.now().plusDays(1));
             dto.setToDate(LocalDate.now().plusDays(1));
-            dto.setLeaveType(LeaveType.CASUAL);
+            dto.setLeaveType(LeaveType.CL);
 
             assertThrows(BusinessException.class, () ->
                     leaveRequestService.createLeaveRequest(1L, dto));
@@ -149,7 +149,7 @@ class LeaveRequestServiceTest {
             CreateLeaveRequestDto dto = new CreateLeaveRequestDto();
             dto.setFromDate(LocalDate.now().plusDays(5));
             dto.setToDate(LocalDate.now().plusDays(1));
-            dto.setLeaveType(LeaveType.CASUAL);
+            dto.setLeaveType(LeaveType.CL);
             dto.setLeaveDuration(LeaveDuration.FULL);
 
             assertThrows(BusinessException.class, () ->
@@ -161,7 +161,7 @@ class LeaveRequestServiceTest {
             CreateLeaveRequestDto dto = new CreateLeaveRequestDto();
             dto.setFromDate(LocalDate.now().minusDays(1));
             dto.setToDate(LocalDate.now().plusDays(1));
-            dto.setLeaveType(LeaveType.CASUAL);
+            dto.setLeaveType(LeaveType.CL);
             dto.setLeaveDuration(LeaveDuration.FULL);
 
             assertThrows(BusinessException.class, () ->
@@ -173,7 +173,7 @@ class LeaveRequestServiceTest {
             CreateLeaveRequestDto dto = new CreateLeaveRequestDto();
             dto.setFromDate(LocalDate.now().plusDays(1));
             dto.setToDate(LocalDate.now().plusDays(2));
-            dto.setLeaveType(LeaveType.CASUAL);
+            dto.setLeaveType(LeaveType.CL);
             dto.setLeaveDuration(LeaveDuration.FULL);
 
             when(leaveRequestRepository.findOverlappingLeaves(anyLong(), any(), any()))
@@ -188,7 +188,7 @@ class LeaveRequestServiceTest {
             CreateLeaveRequestDto dto = new CreateLeaveRequestDto();
             dto.setFromDate(LocalDate.now().plusDays(1));
             dto.setToDate(LocalDate.now().plusDays(3));
-            dto.setLeaveType(LeaveType.CASUAL);
+            dto.setLeaveType(LeaveType.CL);
             dto.setLeaveDuration(LeaveDuration.FULL);
 
             EmployeeLeaveBalance balance = new EmployeeLeaveBalance();
@@ -210,7 +210,7 @@ class LeaveRequestServiceTest {
             CreateLeaveRequestDto dto = new CreateLeaveRequestDto();
             dto.setFromDate(LocalDate.now().plusDays(1));
             dto.setToDate(LocalDate.now().plusDays(1));
-            dto.setLeaveType(LeaveType.CASUAL);
+            dto.setLeaveType(LeaveType.CL);
             dto.setLeaveDuration(LeaveDuration.HALF);
 
             EmployeeLeaveBalance balance = new EmployeeLeaveBalance();
@@ -232,7 +232,7 @@ class LeaveRequestServiceTest {
             CreateLeaveRequestDto dto = new CreateLeaveRequestDto();
             dto.setFromDate(LocalDate.now().plusDays(1));
             dto.setToDate(LocalDate.now().plusDays(2));
-            dto.setLeaveType(LeaveType.CASUAL);
+            dto.setLeaveType(LeaveType.CL);
             dto.setLeaveDuration(LeaveDuration.HALF);
 
             assertThrows(BusinessException.class, () ->

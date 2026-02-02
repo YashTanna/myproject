@@ -1,7 +1,6 @@
 package com.Backend.Management.App.service;
 
 import com.Backend.Management.App.configurer.Mapper;
-import com.Backend.Management.App.dto.LeaveRequestMinimalDto;
 import com.Backend.Management.App.dto.SalarySlipDto;
 import com.Backend.Management.App.exception.EmployeeNotFoundException;
 import com.Backend.Management.App.model.*;
@@ -11,7 +10,6 @@ import com.Backend.Management.App.repository.LeaveRequestRepository;
 import com.Backend.Management.App.repository.SalarySlipRepository;
 import org.apache.coyote.BadRequestException;
 import org.modelmapper.ModelMapper;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -19,7 +17,6 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.YearMonth;
 import java.time.temporal.ChronoUnit;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -46,41 +43,41 @@ public class SalarySlipService {
     }
 
     @Transactional(readOnly = true)
-    public List<SalarySlipDto> getSalarySlipFromId(Long empId){
+    public List<SalarySlipDto> getSalarySlipFromId(Long empId) {
         List<SalarySlip> slip = repo.findByEmployee_IdOrderByYearDescMonthDesc(empId);
 
         return slip.stream().map(Mapper::SalarySlipToDto).toList();
     }
 
     @Transactional
-    public void deleteSalarySlip(Long id){
+    public void deleteSalarySlip(Long id) {
         repo.deleteById(id);
     }
 
-    public SalarySlipDto generateSalarySlip(Employee employee, Long id,int year, int month) throws BadRequestException {
+    public SalarySlipDto generateSalarySlip(Employee employee, Long id, int year, int month) throws BadRequestException {
 
-        if(employee == null){
-            if(id == null){
+        if (employee == null) {
+            if (id == null) {
                 throw new IllegalArgumentException("Employee and empId can not be null at same time");
-            }else{
+            } else {
                 employee = repoEmp.findById(id).orElseThrow(() -> new EmployeeNotFoundException(id));
             }
         }
 
-        if(repo.findByEmployee_IdAndYearAndMonth(employee.getId(), year, month).isPresent()) {
+        if (repo.findByEmployee_IdAndYearAndMonth(employee.getId(), year, month).isPresent()) {
             throw new BadRequestException("already exists");
         }
 
-        List<LeaveRequest> AllLeaves = repoLeave.findLeavesForMonth(employee.getId(),year,month);
+        List<LeaveRequest> AllLeaves = repoLeave.findLeavesForMonth(employee.getId(), year, month);
 
-        List<LeaveRequest>leaves = AllLeaves.stream().filter(le -> le.getStatus() != LeaveStatus.REJECTED && le.getStatus() != LeaveStatus.CANCELLED).toList();
+        List<LeaveRequest> leaves = AllLeaves.stream().filter(le -> le.getStatus() != LeaveStatus.REJECTED && le.getStatus() != LeaveStatus.CANCELLED).toList();
 
-        Map<LeaveType,Double> leaveDaysByType = new HashMap<>();
+        Map<LeaveType, Double> leaveDaysByType = new HashMap<>();
 
-        for(LeaveRequest lr : leaves){
+        for (LeaveRequest lr : leaves) {
             LeaveType type = lr.getLeaveType();
-            double days = calculateLeaveDaysInMonth(lr,year,month);
-            leaveDaysByType.merge(type,days,Double::sum);
+            double days = calculateLeaveDaysInMonth(lr, year, month);
+            leaveDaysByType.merge(type, days, Double::sum);
         }
 
         double paidLeave = 0;
@@ -89,15 +86,15 @@ public class SalarySlipService {
         /*
          * With this we calculate how much paid leave and unpaid leave is taken by employee,
          * and also update the leave balance of that employee in EmployeeBalance Table
-        */
-        for(Map.Entry<LeaveType,Double> entry : leaveDaysByType.entrySet()){
+         */
+        for (Map.Entry<LeaveType, Double> entry : leaveDaysByType.entrySet()) {
             LeaveType type = entry.getKey();
             double monthDays = entry.getValue();
 
             // EmployeeLeaveBalance balance = repoBalance.findByEmployee_IdAndYearAndLeaveType(empId,year,type);
             // Removed updating balance here to prevent double counting
 
-            if(type == LeaveType.UNPAID){
+            if (type == LeaveType.LWP) {
                 unpaidLeave += monthDays;
             } else {
                 paidLeave += monthDays;
@@ -109,8 +106,8 @@ public class SalarySlipService {
         double paidLeaveEncashmentAmount = 0.0;
         double paidLeaveEncashmentDays = 0.0;
 
-        if(month == 12){
-            double remainingPaidLeaves = repoBalance.getRemainingPaidLeave(employee.getId(),year,List.of(LeaveType.CASUAL,LeaveType.SICK));
+        if (month == 12) {
+            double remainingPaidLeaves = repoBalance.getRemainingPaidLeave(employee.getId(), year, List.of(LeaveType.CL, LeaveType.SL));
             paidLeaveEncashmentAmount = remainingPaidLeaves * perDaySalary;
             paidLeaveEncashmentDays = remainingPaidLeaves;
         }
@@ -140,24 +137,24 @@ public class SalarySlipService {
     }
 
     /*
-    * This is the helper method to count leave days in month.
-    * In the case where leave is from 29/01/2026 to 03/02/2026,
-    * then during generating salary slip of month Jan, it calculates day from 29 to 31.
-    * and rest of the leave days will be count in next month salary slip
-    * */
+     * This is the helper method to count leave days in month.
+     * In the case where leave is from 29/01/2026 to 03/02/2026,
+     * then during generating salary slip of month Jan, it calculates day from 29 to 31.
+     * and rest of the leave days will be count in next month salary slip
+     * */
 
-    public double calculateLeaveDaysInMonth(LeaveRequest lr,int year,int month){
+    public double calculateLeaveDaysInMonth(LeaveRequest lr, int year, int month) {
 
-        LocalDate monthStart = YearMonth.of(year,month).atDay(1);
-        LocalDate monthEnd = YearMonth.of(year,month).atEndOfMonth();
+        LocalDate monthStart = YearMonth.of(year, month).atDay(1);
+        LocalDate monthEnd = YearMonth.of(year, month).atEndOfMonth();
 
         LocalDate leaveStart = lr.getFromDate();
         LocalDate leaveEnd = lr.getToDate();
 
-        LocalDate effectiveStart = leaveStart.isAfter(monthStart)? leaveStart : monthStart;
-        LocalDate effectiveEnd = leaveEnd.isBefore(monthEnd)? leaveEnd : monthEnd;
+        LocalDate effectiveStart = leaveStart.isAfter(monthStart) ? leaveStart : monthStart;
+        LocalDate effectiveEnd = leaveEnd.isBefore(monthEnd) ? leaveEnd : monthEnd;
 
-        return ChronoUnit.DAYS.between(effectiveStart,effectiveEnd) + 1;
+        return ChronoUnit.DAYS.between(effectiveStart, effectiveEnd) + 1;
 
     }
 }

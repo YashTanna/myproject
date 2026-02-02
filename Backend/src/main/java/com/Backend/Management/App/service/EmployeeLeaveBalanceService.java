@@ -10,6 +10,8 @@ import com.Backend.Management.App.repository.EmployeeRepository;
 import com.Backend.Management.App.repository.LeavePolicyRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDate;
 import java.util.List;
 
 @Service
@@ -18,6 +20,7 @@ public class EmployeeLeaveBalanceService {
     private final EmployeeLeaveBalanceRepository repo;
     private final LeavePolicyRepository repoPolicy;
     private final EmployeeRepository repoEmployee;
+    private LocalDate today;
 
     public EmployeeLeaveBalanceService(EmployeeLeaveBalanceRepository repo,
                                        LeavePolicyRepository repoPolicy,
@@ -25,6 +28,7 @@ public class EmployeeLeaveBalanceService {
         this.repo = repo;
         this.repoPolicy = repoPolicy;
         this.repoEmployee = repoEmployee;
+        this.today = LocalDate.now();
     }
 
     /* ================= CREATE METHODS ================= */
@@ -46,14 +50,13 @@ public class EmployeeLeaveBalanceService {
     }
 
     @Transactional
-    public void createByEmployeeId(Employee employee,Long empId, int year) {
+    public void createByEmployeeId(Employee employee, Long empId, int year) {
         List<LeavePolicy> policies = repoPolicy.findAll();
 
-        if(employee == null) {
-            if(empId == null){
+        if (employee == null) {
+            if (empId == null) {
                 throw new IllegalArgumentException("Employee and empId can not be null same time.");
-            }
-            else{
+            } else {
                 employee = repoEmployee.findById(empId)
                         .orElseThrow(() -> new EmployeeNotFoundException(empId));
             }
@@ -85,7 +88,7 @@ public class EmployeeLeaveBalanceService {
     @Transactional
     public void deductLeave(Long empId, LeaveType type, double daysToDeduct) {
         EmployeeLeaveBalance balance = repo
-                .findByLeaveTypeAndEmployeeIdAndYear(type, empId,2026)
+                .findByLeaveTypeAndEmployeeIdAndYear(type, empId, today.getYear())
                 .orElseThrow(() -> new BalanceNotFoundException(empId, type));
 
         balance.setUsedDays(balance.getUsedDays() + daysToDeduct);
@@ -99,7 +102,7 @@ public class EmployeeLeaveBalanceService {
     @Transactional
     public void deductAllRemainingLeave(Long empId, LeaveType type) {
         EmployeeLeaveBalance balance = repo
-                .findByLeaveTypeAndEmployeeIdAndYear(type, empId,2026)
+                .findByLeaveTypeAndEmployeeIdAndYear(type, empId, today.getYear())
                 .orElseThrow(() -> new BalanceNotFoundException(empId, type));
 
         balance.setUsedDays(balance.getAllocatedDays());
@@ -107,13 +110,13 @@ public class EmployeeLeaveBalanceService {
     }
 
     /**
-     * Deducts UNPAID leave.
+     * Deducts LWP leave.
      */
     @Transactional
     public void deductUnpaidLeave(Long empId, double days) {
         EmployeeLeaveBalance balance = repo
-                .findByLeaveTypeAndEmployeeIdAndYear(LeaveType.UNPAID, empId,2026)
-                .orElseThrow(() -> new BalanceNotFoundException(empId, LeaveType.UNPAID));
+                .findByLeaveTypeAndEmployeeIdAndYear(LeaveType.LWP, empId, today.getYear())
+                .orElseThrow(() -> new BalanceNotFoundException(empId, LeaveType.LWP));
 
         balance.setUsedDays(balance.getUsedDays() + days);
         repo.save(balance);
@@ -135,10 +138,10 @@ public class EmployeeLeaveBalanceService {
         LeaveType leaveType = request.getLeaveType();
         Long empId = request.getEmployee().getId();
 
-        if (leaveType == LeaveType.UNPAID) {
-            EmployeeLeaveBalance unpaid = repo.findByLeaveTypeAndEmployeeIdAndYear(LeaveType.UNPAID,empId,year).orElseThrow(() -> new BalanceNotFoundException(empId,LeaveType.UNPAID));
+        if (leaveType == LeaveType.LWP) {
+            EmployeeLeaveBalance unpaid = repo.findByLeaveTypeAndEmployeeIdAndYear(LeaveType.LWP, empId, year).orElseThrow(() -> new BalanceNotFoundException(empId, LeaveType.LWP));
             double remainingUnpaid = unpaid.getRemainingDays();
-            if(remainingUnpaid < approvedDays)
+            if (remainingUnpaid < approvedDays)
                 throw new IllegalArgumentException("Insufficient unpaid leave balance");
 
             approval.setApprovedPaidDays(0);
@@ -149,7 +152,7 @@ public class EmployeeLeaveBalanceService {
         }
 
         EmployeeLeaveBalance paidBalance =
-                repo.findByLeaveTypeAndEmployeeIdAndYear(leaveType, empId,2026)
+                repo.findByLeaveTypeAndEmployeeIdAndYear(leaveType, empId, today.getYear())
                         .orElseThrow(() ->
                                 new BalanceNotFoundException(empId, leaveType)
                         );
@@ -173,9 +176,9 @@ public class EmployeeLeaveBalanceService {
 
             EmployeeLeaveBalance unpaid =
                     repo.findByLeaveTypeAndEmployeeIdAndYear(
-                            LeaveType.UNPAID, empId,2026
+                            LeaveType.LWP, empId, today.getYear()
                     ).orElseThrow(() ->
-                            new BalanceNotFoundException(empId, LeaveType.UNPAID)
+                            new BalanceNotFoundException(empId, LeaveType.LWP)
                     );
 
             unpaid.setUsedDays(
@@ -189,9 +192,9 @@ public class EmployeeLeaveBalanceService {
 
             EmployeeLeaveBalance unpaid =
                     repo.findByLeaveTypeAndEmployeeIdAndYear(
-                            LeaveType.UNPAID, empId,2026
+                            LeaveType.LWP, empId, today.getYear()
                     ).orElseThrow(() ->
-                            new BalanceNotFoundException(empId, LeaveType.UNPAID)
+                            new BalanceNotFoundException(empId, LeaveType.LWP)
                     );
 
             unpaid.setUsedDays(unpaid.getUsedDays() + approvedDays);
@@ -200,5 +203,4 @@ public class EmployeeLeaveBalanceService {
 
         repo.save(paidBalance);
     }
-
 }
