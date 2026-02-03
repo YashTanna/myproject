@@ -385,7 +385,7 @@ const SalarySlipScreen = ({ navigation }) => {
 
   return (
     <View style={styles.container}>
-      <View style={styles.header}>
+      {/* <View style={styles.header}>
         <View></View>
         <Text style={styles.headerTitle}>Salary Slip</Text>
         <View style={styles.headerActions}>
@@ -396,7 +396,7 @@ const SalarySlipScreen = ({ navigation }) => {
             <MaterialIcons name="download" size={22} color="#007AFF" />
           </TouchableOpacity>
         </View>
-      </View>
+      </View> */}
 
       <ScrollView
         style={styles.scrollView}

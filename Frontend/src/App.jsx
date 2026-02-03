@@ -17,6 +17,7 @@ import AdminTabNavigator from './TabNavigator/AdminTabNavigator';
 import EmployeeDetailScreen from './screen/Admin/EmployeeDetailScreen';
 import SubordinatesListScreen from './screen/SubordinatesListScreen';
 import EditProfile from './screen/EditProfileScreen';
+import EmployeeDrawerNavigator from './DrawerNavigator/EmployeeDrawerNavigator';
 
 const Stack = createNativeStackNavigator();
 
@@ -29,8 +30,8 @@ const AuthStack = () => (
 const EmployeeStack = () => (
   <Stack.Navigator screenOptions={{ headerShown: false }}>
     <Stack.Screen
-      name="EmployeeTabNavigator"
-      component={EmployeeTabNavigator}
+      name="EmployeeDrawerNavigator"
+      component={EmployeeDrawerNavigator}
     />
     <Stack.Screen name="AddLeave" component={AddLeaveScreen} />
     <Stack.Screen name="ChangePassword" component={ChangePasswordScreen} />

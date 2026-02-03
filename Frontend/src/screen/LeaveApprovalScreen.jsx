@@ -675,18 +675,6 @@ const LeaveApprovalScreen = ({ navigation }) => {
   return (
     <SafeAreaView style={{ flex: 1 }} edges={['top']}>
       <View style={styles.container}>
-        <View style={styles.header}>
-          {/* <TouchableOpacity onPress={() => navigation.goBack()}>
-          <MaterialIcons name="arrow-back" size={24} color="#333" />
-        </TouchableOpacity> */}
-
-          <Text style={styles.headerTitle}>
-            {userRole === 'HOD' ? 'HOD' : 'HR'} Approvals
-          </Text>
-
-          <View style={{ width: 24 }} />
-        </View>
-
         <View style={styles.filterContainer}>
           <ScrollView horizontal showsHorizontalScrollIndicator={false}>
             {filters.map(filter => (

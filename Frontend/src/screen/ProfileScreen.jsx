@@ -27,6 +27,21 @@ const ProfileScreen = ({ navigation }) => {
     return unsubscribe;
   }, [navigation]);
 
+  useEffect(() => {
+    // Update header after profile loads
+    navigation.setOptions({
+      headerRight: () => (
+        <TouchableOpacity
+          onPress={() => navigation.navigate('EditProfile', { profile })}
+          style={{ marginRight: 16 }}
+        >
+          <MaterialIcons name="edit" size={24} color="#007AFF" />
+        </TouchableOpacity>
+      ),
+      title: 'Profile',
+    });
+  }, [navigation, profile]);
+
   const fetchProfile = async () => {
     try {
       setLoading(true);
@@ -139,12 +154,12 @@ const ProfileScreen = ({ navigation }) => {
 
   return (
     <View style={styles.container}>
-      <View style={styles.header}>
+      {/* <View style={styles.header}>
         <Text style={styles.headerTitle}>Profile</Text>
         <TouchableOpacity onPress={handleEditProfile}>
           <MaterialIcons name="edit" size={24} color="#007AFF" />
         </TouchableOpacity>
-      </View>
+      </View> */}
 
       <ScrollView
         style={styles.scrollView}

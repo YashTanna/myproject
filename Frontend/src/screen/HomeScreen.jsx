@@ -48,7 +48,7 @@ const HomeScreen = ({ navigation }) => {
 
   return (
     <View style={styles.container}>
-      <View style={styles.header}>
+      {/* <View style={styles.header}>
         <View style={styles.headerLeft}>
           <Text style={styles.headerTitle}>Leave Management</Text>
         </View>
@@ -60,7 +60,7 @@ const HomeScreen = ({ navigation }) => {
         >
           <MaterialIcons name="add" size={24} color="#fff" />
         </TouchableOpacity>
-      </View>
+      </View> */}
       <ScrollView
         style={styles.scrollView}
         showsVerticalScrollIndicator={false}
