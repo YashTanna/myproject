@@ -1,8 +1,11 @@
 package com.Backend.Management.App.repository;
 
 import com.Backend.Management.App.model.LeaveRequest;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import java.util.List;
 
@@ -67,6 +70,26 @@ public interface LeaveRequestRepository extends JpaRepository<LeaveRequest, Long
                 WHERE e.department = :department
             """)
     List<LeaveRequest> findAllLeavesForHod(String department);
+
+    @Query("""
+            SELECT lr
+            FROM LeaveRequest lr
+            JOIN FETCH lr.employee e
+            ORDER BY lr.requestedAt DESC
+            """)
+    Page<LeaveRequest> findLeavePage(Pageable pageable);
+
+    @Query("""
+            SELECT lr
+                FROM LeaveRequest lr
+                    JOIN FETCH lr.employee e
+                        WHERE e.department = :department
+                            ORDER BY lr.requestedAt DESC
+            """)
+    Page<LeaveRequest> findHodLeavePage(
+            @Param("department") String department,
+            Pageable pageable
+    );
 
     @Query("""
                 SELECT lr

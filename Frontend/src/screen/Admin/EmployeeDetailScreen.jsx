@@ -83,9 +83,10 @@ const EmployeeDetailScreen = ({ navigation, route }) => {
           <MaterialIcons name="arrow-back" size={24} color="#333" />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Employee Details</Text>
-        <TouchableOpacity>
+        {/* <TouchableOpacity>
           <MaterialIcons name="edit" size={24} color="#007AFF" />
-        </TouchableOpacity>
+        </TouchableOpacity> */}
+        <View></View>
       </View>
 
       <ScrollView

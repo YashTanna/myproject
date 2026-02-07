@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useLayoutEffect } from 'react';
 import {
   StyleSheet,
   View,
@@ -25,6 +25,16 @@ const MonthlyReportScreen = ({ navigation }) => {
   const [selectedYear, setSelectedYear] = useState(new Date().getFullYear());
   const [showMonthPicker, setShowMonthPicker] = useState(false);
   const [sortBy, setSortBy] = useState('name'); // name, department, leaves
+
+  useLayoutEffect(() => {
+    navigation.setOptions({
+      headerRight: () => (
+        <TouchableOpacity style={{ marginRight: 16 }} onPress={handleDownload}>
+          <MaterialIcons name="download" size={24} color="#007AFF" />
+        </TouchableOpacity>
+      ),
+    });
+  }, [navigation, handleDownload]);
 
   const months = [
     'January',
@@ -359,7 +369,7 @@ const MonthlyReportScreen = ({ navigation }) => {
 
   return (
     <View style={styles.container}>
-      <View style={styles.header}>
+      {/* <View style={styles.header}>
         <View></View>
         <View></View>
         <Text style={styles.headerTitle}>Monthly Report</Text>
@@ -373,7 +383,7 @@ const MonthlyReportScreen = ({ navigation }) => {
             <MaterialIcons name="download" size={22} color="#007AFF" />
           </TouchableOpacity>
         </View>
-      </View>
+      </View> */}
       <View style={styles.periodSelector}>
         <TouchableOpacity
           style={styles.periodButton}

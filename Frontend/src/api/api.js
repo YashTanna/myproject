@@ -57,18 +57,26 @@ export const getAllManager = async () => {
   return response.data;
 };
 
-export const getPendingLeavesForHr = async () => {
-  const response = await apiClient.get(`/leaves/pending`);
+export const getPendingLeavesForHr = async (page, size) => {
+  const response = await apiClient.get(
+    `/leaves/pending/hr?page=${page}&size=${size}`,
+  );
   return response.data;
 };
 
-export const getPendingLeavesForHod = async () => {
-  const response = await apiClient.get(`/leaves/pending/hod`);
+export const getPendingLeavesForHod = async (page, size) => {
+  const response = await apiClient.get(
+    `/leaves/pending/hod?page=${page}&size=${size}`,
+  );
   return response.data;
 };
 
-export const approveLeave = async (payLoad, userRole) => {
-  const action = userRole === 'HOD' ? 'approve-hod' : 'approve-hr';
+export const approveLeave = async payLoad => {
+  console.log('Inside API method');
+  console.log(`Payload :`, payLoad);
+  console.log(`Role : `, payLoad.role);
+
+  const action = payLoad.role === 'HOD' ? 'approve-hod' : 'approve-hr';
 
   const response = await apiClient.post(`/leaves/${action}`, payLoad);
   return response.data;
@@ -99,4 +107,26 @@ export const cancelLeave = async id => {
 export const editMyProfile = async profileData => {
   const response = await apiClient.patch('/employees/me/profile', profileData);
   return response.data;
+};
+
+// Get basic employee information for selection
+export const getEmployeesBasic = async () => {
+  try {
+    const response = await apiClient.get('/employees/basic');
+    return response.data;
+  } catch (error) {
+    console.error('Error fetching employees:', error);
+    throw error;
+  }
+};
+
+// Mark employee absent (attendance override)
+export const markAttendanceOverride = async data => {
+  try {
+    const response = await apiClient.post('/attendance/override', data);
+    return response.data;
+  } catch (error) {
+    console.error('Error marking attendance override:', error);
+    throw error;
+  }
 };

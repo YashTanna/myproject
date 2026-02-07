@@ -316,10 +316,10 @@ const AddEmployeeScreen = ({ navigation }) => {
 
   return (
     <View style={styles.container}>
-      <View style={styles.header}>
+      {/* <View style={styles.header}>
         <Text style={styles.headerTitle}>Add Employee</Text>
         <View style={{ width: 24 }} />
-      </View>
+      </View> */}
 
       <ScrollView
         style={styles.scrollView}

@@ -1,9 +1,6 @@
 package com.Backend.Management.App.repository;
 
-import com.Backend.Management.App.dto.EmployeeForSalarySlipDto;
-import com.Backend.Management.App.dto.EmployeeMinimalView;
-import com.Backend.Management.App.dto.ManagerDto;
-import com.Backend.Management.App.dto.SubordinateDto;
+import com.Backend.Management.App.dto.*;
 import com.Backend.Management.App.model.Employee;
 import com.Backend.Management.App.model.Role;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -13,20 +10,22 @@ import org.springframework.data.repository.query.Param;
 import java.util.List;
 import java.util.Optional;
 
-public interface EmployeeRepository extends JpaRepository<Employee,Long> {
+public interface EmployeeRepository extends JpaRepository<Employee, Long> {
 
     List<Employee> findByDepartment(String department);
 
     Optional<Employee> findByEmail(String email);
+
+    Optional<String> findEmailById(Long id);
 
     @Query("SELECT e.id FROM Employee e WHERE e.email = :email")
     Optional<Long> findEmployeeIdByEmail(@Param("email") String email);
 
 
     @Query("""
-    SELECT new com.Backend.Management.App.dto.ManagerDto(e.id, e.firstName, e.lastName, e.employeeCode, e.phone)
-    FROM Employee e WHERE :role MEMBER OF e.role
-    """)
+            SELECT new com.Backend.Management.App.dto.ManagerDto(e.id, e.firstName, e.lastName, e.employeeCode, e.phone)
+            FROM Employee e WHERE :role MEMBER OF e.role
+            """)
     List<ManagerDto> findManagersByRole(@Param("role") Role role);
 
     @Query("SELECT DISTINCT e FROM Employee e " +
@@ -43,13 +42,13 @@ public interface EmployeeRepository extends JpaRepository<Employee,Long> {
     List<SubordinateDto> findSubordinators(@Param("empId") Long empId);
 
     @Query("""
-        select e from Employee e
-        left join fetch e.leaveBalances
-        left join fetch e.emergencyContacts
-        left join fetch e.subordinates s
-        left join fetch s.address
-        where e.id = :id
-    """)
+                select e from Employee e
+                left join fetch e.leaveBalances
+                left join fetch e.emergencyContacts
+                left join fetch e.subordinates s
+                left join fetch s.address
+                where e.id = :id
+            """)
     Employee findByIdWithAssociations(@Param("id") Long id);
 
 
@@ -62,21 +61,21 @@ public interface EmployeeRepository extends JpaRepository<Employee,Long> {
             """)
     List<Employee> getAllEmployee();
 
-//    @Query("""
-//            SELECT new com.Backend.Management.App.dto.EmployeeMinimalDto(
-//                e.id,
-//                e.firstName,
-//                e.lastName,
-//                e.email,
-//                e.employeeCode,
-//                e.department,
-//                e.designation,
-//                e.role,
-//                e.isActive
-//            )
-//            FROM Employee e
-//            """)
-//    List<EmployeeMinimalDto> findAllMinimal();
+
+    @Query("""
+                SELECT new com.Backend.Management.App.dto.EmployeeBasicDto(
+                    e.id,
+                    CONCAT(e.firstName, ' ', e.lastName),
+                    e.email,
+                    e.department,
+                    e.designation,
+                    e.employeeCode,
+                    e.profilePhoto
+                )
+                FROM Employee e
+                WHERE e.id <> :empId
+            """)
+    List<EmployeeBasicDto> getAllEmployeeBasicDto(@Param("empId") Long empId);
 
     List<EmployeeMinimalView> findAllBy();
 

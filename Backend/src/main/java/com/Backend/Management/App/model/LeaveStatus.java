@@ -8,5 +8,6 @@ public enum LeaveStatus {
     CANCELLED,
     HOD_APPROVED,
     HOD_REJECTED,
-    PARTIALLY_APPROVED
+    PARTIALLY_APPROVED,
+    MARKED
 }

@@ -38,4 +38,20 @@ public interface LeaveApprovalRepository extends JpaRepository<LeaveApproval, Lo
                 GROUP BY e.id, e.firstName, e.lastName, e.department
             """)
     List<MonthlyLeaveReportDto> getMonthlyLeaveReport(@Param("month") int month, @Param("year") int year);
+
+    @Query("""
+                SELECT a FROM LeaveApproval a WHERE a.leaveRequest.id IN :leaveIds ORDER BY a.approvedAt ASC
+            """)
+    List<LeaveApproval> findByLeaveRequestIds(@Param("leaveIds") List<Long> leaveIds);
+
+
+    @Query("""
+            SELECT a
+                FROM LeaveApproval  a
+                    WHERE a.leaveRequest.id IN : leaveIds
+                        ORDER BY a.approvedAt ASC
+            """)
+    List<LeaveApproval> findByHodLeaveRequestId(
+            @Param("leaveIds") List<Long> leaveIds
+    );
 }

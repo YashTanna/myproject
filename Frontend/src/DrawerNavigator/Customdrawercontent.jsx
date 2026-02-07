@@ -5,21 +5,21 @@ import {
   StyleSheet,
   TouchableOpacity,
   ScrollView,
-  Image,
   Alert,
 } from 'react-native';
-import {
-  DrawerContentScrollView,
-  DrawerItemList,
-} from '@react-navigation/drawer';
+import { DrawerContentScrollView } from '@react-navigation/drawer';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
+import Icon from 'react-native-vector-icons/FontAwesome5';
+import Ionicons from 'react-native-vector-icons/Ionicons';
 import { useAuth } from '../auth/AuthContext';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
-const CustomDrawerContent = props => {
+const CustomDrawerContent = ({ menuConfig, quickActions, ...props }) => {
   const { user, logout } = useAuth();
+
   const [userInfo, setUserInfo] = React.useState({
-    name: 'Employee Name',
-    email: 'employee@company.com',
+    name: 'User Name',
+    email: 'user@company.com',
     role: 'Employee',
   });
 
@@ -47,39 +47,13 @@ const CustomDrawerContent = props => {
           text: 'Logout',
           style: 'destructive',
           onPress: async () => {
-            try {
-              await logout();
-            } catch (error) {
-              console.error('Logout error:', error);
-              Alert.alert('Error', 'Failed to logout. Please try again.');
-            }
+            await logout();
           },
         },
       ],
       { cancelable: true },
     );
   };
-
-  const menuItems = [
-    {
-      name: 'Home',
-      label: 'Dashboard',
-      icon: 'dashboard',
-      route: 'Home',
-    },
-    {
-      name: 'SalarySlip',
-      label: 'Salary Slips',
-      icon: 'receipt-long',
-      route: 'SalarySlip',
-    },
-    {
-      name: 'Profile',
-      label: 'My Profile',
-      icon: 'person',
-      route: 'Profile',
-    },
-  ];
 
   const getInitials = name => {
     return name
@@ -88,6 +62,19 @@ const CustomDrawerContent = props => {
       .join('')
       .toUpperCase()
       .slice(0, 2);
+  };
+
+  const renderIcon = (iconSet, iconName, size, color) => {
+    switch (iconSet) {
+      case 'MaterialIcons':
+        return <MaterialIcons name={iconName} size={size} color={color} />;
+      case 'FontAwesome5':
+        return <Icon name={iconName} size={size} color={color} />;
+      case 'Ionicons':
+        return <Ionicons name={iconName} size={size} color={color} />;
+      default:
+        return <MaterialIcons name={iconName} size={size} color={color} />;
+    }
   };
 
   return (
@@ -110,7 +97,11 @@ const CustomDrawerContent = props => {
           <Text style={styles.userName}>{userInfo.name}</Text>
           <Text style={styles.userEmail}>{userInfo.email}</Text>
           <View style={styles.roleBadge}>
-            <Text style={styles.roleText}>{userInfo.role}</Text>
+            <Text style={styles.roleText}>
+              {Array.isArray(userInfo.role)
+                ? userInfo.role.join(', ')
+                : userInfo.role}
+            </Text>
           </View>
         </View>
 
@@ -119,7 +110,7 @@ const CustomDrawerContent = props => {
 
         {/* Menu Items */}
         <View style={styles.menuSection}>
-          {menuItems.map((item, index) => {
+          {menuConfig.map((item, index) => {
             const isFocused =
               props.state.routes[props.state.index].name === item.name;
             return (
@@ -135,11 +126,12 @@ const CustomDrawerContent = props => {
                     isFocused && styles.menuIconContainerActive,
                   ]}
                 >
-                  <MaterialIcons
-                    name={item.icon}
-                    size={22}
-                    color={isFocused ? '#007AFF' : '#666'}
-                  />
+                  {renderIcon(
+                    item.iconSet || 'MaterialIcons',
+                    item.icon,
+                    22,
+                    isFocused ? '#007AFF' : '#666',
+                  )}
                 </View>
                 <Text
                   style={[
@@ -155,26 +147,32 @@ const CustomDrawerContent = props => {
           })}
         </View>
 
-        {/* Divider */}
-        <View style={styles.divider} />
-
-        {/* Quick Actions */}
-        <View style={styles.quickActionsSection}>
-          <Text style={styles.sectionTitle}>Quick Actions</Text>
-          <TouchableOpacity
-            style={styles.quickActionItem}
-            onPress={() => props.navigation.navigate('AddLeave')}
-          >
-            <View style={styles.quickActionIcon}>
-              <MaterialIcons
-                name="add-circle-outline"
-                size={20}
-                color="#007AFF"
-              />
+        {/* Quick Actions Section (if provided) */}
+        {quickActions && quickActions.length > 0 && (
+          <>
+            <View style={styles.divider} />
+            <View style={styles.quickActionsSection}>
+              <Text style={styles.sectionTitle}>Quick Actions</Text>
+              {quickActions.map((action, index) => (
+                <TouchableOpacity
+                  key={index}
+                  style={styles.quickActionItem}
+                  onPress={() => props.navigation.navigate(action.route)}
+                >
+                  <View style={styles.quickActionIcon}>
+                    {renderIcon(
+                      action.iconSet || 'MaterialIcons',
+                      action.icon,
+                      20,
+                      '#007AFF',
+                    )}
+                  </View>
+                  <Text style={styles.quickActionText}>{action.label}</Text>
+                </TouchableOpacity>
+              ))}
             </View>
-            <Text style={styles.quickActionText}>Request Leave</Text>
-          </TouchableOpacity>
-        </View>
+          </>
+        )}
       </DrawerContentScrollView>
 
       {/* Footer Section */}
@@ -336,6 +334,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#E0E0E0',
     borderStyle: 'dashed',
+    marginBottom: 8,
   },
   quickActionIcon: {
     marginRight: 12,

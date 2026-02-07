@@ -21,5 +21,8 @@ public class AttendanceOverride {
     @Column(nullable = false)
     private LocalDate date;
 
+    @Column(nullable = false)
+    private LeaveDuration leaveDuration;
+
     private String reason;
 }

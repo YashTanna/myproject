@@ -1,21 +1,39 @@
 spring:
   application:
     name: Management-App
+
   datasource:
     url: ${MYSQL_URL}/temp5
     username: ${MYSQL_USER}
     password: ${MYSQL_PASSWORD}
+
   jpa:
     hibernate:
       ddl-auto: update
     properties:
       hibernate:
-      dialect: ${MYSQL_DIALECT}
+        dialect: ${MYSQL_DIALECT}
     show-sql: true
-    #        format_sql: true
     open-in-view: false
+
   config:
     import: "optional:file:.env[.properties]"
+
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username: ${EMAIL}
+    password: ${EMAIL_PASSWORD}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+          connectiontimeout: 5000
+          timeout: 5000
+          writetimeout: 5000
+
 
 jwt:
   secret: ${JWT_SECRET}
@@ -23,16 +41,16 @@ jwt:
 server:
   port: 8080
 
-logging:
-  level:
-    org:
-      hibernate:
-        orm:
-          jdbc:
-            bind: TRACE
-      springframework:
-        security: DEBUG
-    com:
-      Backend:
-        Management:
-          App: DEBUG
+#logging:
+#  level:
+#    org:
+#      hibernate:
+#        orm:
+#          jdbc:
+#            bind: TRACE
+#      springframework:
+#        security: DEBUG
+#    com:
+#      Backend:
+#        Management:
+#          App: DEBUG

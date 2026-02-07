@@ -2,12 +2,16 @@ package com.Backend.Management.App.service;
 
 import com.Backend.Management.App.configurer.Mapper;
 import com.Backend.Management.App.dto.CreateLeaveRequestDto;
+import com.Backend.Management.App.dto.LeaveApprovalDto;
 import com.Backend.Management.App.dto.LeaveRequestDto;
 import com.Backend.Management.App.exception.*;
 import com.Backend.Management.App.model.*;
 import com.Backend.Management.App.repository.EmployeeLeaveBalanceRepository;
 import com.Backend.Management.App.repository.EmployeeRepository;
+import com.Backend.Management.App.repository.LeaveApprovalRepository;
 import com.Backend.Management.App.repository.LeaveRequestRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.*;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -17,9 +21,13 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 @Service
+@RequiredArgsConstructor
 public class LeaveRequestService {
 
     private final LeaveRequestRepository repo;
@@ -28,12 +36,7 @@ public class LeaveRequestService {
 
     private final EmployeeLeaveBalanceRepository balanceRepo;
 
-
-    public LeaveRequestService(LeaveRequestRepository repo, EmployeeRepository empRepo, EmployeeLeaveBalanceRepository balanceRepo) {
-        this.repo = repo;
-        this.empRepo = empRepo;
-        this.balanceRepo = balanceRepo;
-    }
+    private final LeaveApprovalRepository approvalRepo;
 
     @Transactional
     public LeaveRequestDto createLeaveRequest(Long empId, CreateLeaveRequestDto leaveDto) {
@@ -49,7 +52,7 @@ public class LeaveRequestService {
 
         LocalDate today = LocalDate.now();
 
-        if (leaveDto.getFromDate().isBefore(today)) {
+        if (leaveDto.getFromDate().isBefore(today) && leaveDto.getLeaveStatus() != LeaveStatus.MARKED) {
             throw new BusinessException("Cannot create leave for past dates.");
         }
 
@@ -90,11 +93,6 @@ public class LeaveRequestService {
         }
 
         // 6. Balance check
-//        if (balance.getRemainingDays() < requestedDays) {
-//            throw new BusinessException(
-//                    "Insufficient Leave Balance. Available: " + balance.getRemainingDays()
-//            );
-//        }
 
         // 7. Fetch employee
         Employee emp = empRepo.findById(empId)
@@ -112,7 +110,7 @@ public class LeaveRequestService {
         req.setReason(leaveDto.getReason());
         req.setRequestedDays(requestedDays);
         req.setRequestedAt(LocalDateTime.now());
-        req.setStatus(LeaveStatus.HOD_PENDING);
+        req.setStatus(leaveDto.getLeaveStatus());
 
         LeaveRequest savedReq = repo.save(req);
 
@@ -200,5 +198,87 @@ public class LeaveRequestService {
         String email = auth.getName();
         Employee employee = empRepo.findByEmail(email).orElseThrow(() -> new EmployeeNotFoundException(email));
         return repo.findAllLeavesForHod(employee.getDepartment()).stream().map(Mapper::leaveRequestToDto).toList();
+    }
+
+    public Page<LeaveRequestDto> getAllPendingLeaves(int page, int size) {
+        Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "requestedAt"));
+        Page<LeaveRequest> leavePage = repo.findLeavePage(pageable);
+
+        List<LeaveRequest> leaves = leavePage.getContent();
+
+        if (leaves.isEmpty())
+            return Page.empty(pageable);
+
+        List<Long> leaveIds = leaves.stream().map(LeaveRequest::getId).toList();
+
+        Map<Long, List<LeaveApprovalDto>> approvalMap = fetchApprovalMap(leaveIds);
+
+        List<LeaveRequestDto> dtoList = leaves.stream().map(lr -> {
+            LeaveRequestDto dto = Mapper.leaveRequestToDtoWithoutApprover(lr);
+            dto.setApprovalDto(approvalMap.getOrDefault(lr.getId(), Collections.emptyList()));
+            return dto;
+        }).toList();
+
+        return new PageImpl<>(dtoList, pageable, leavePage.getTotalElements());
+    }
+
+    public Page<LeaveRequestDto> getHodLeaveByDepartment(
+            Authentication auth,
+            int page,
+            int size
+    ) {
+        String email = auth.getName();
+
+        Employee employee = empRepo.findByEmail(email)
+                .orElseThrow(() -> new EmployeeNotFoundException(email));
+
+        Pageable pageable = PageRequest.of(
+                page,
+                size,
+                Sort.by("requestedAt").descending()
+        );
+
+        // 1️⃣ Fetch paginated leaves
+        Page<LeaveRequest> leavePage =
+                repo.findHodLeavePage(employee.getDepartment(), pageable);
+
+        List<LeaveRequest> leaves = leavePage.getContent();
+
+        if (leaves.isEmpty()) {
+            return Page.empty(pageable);
+        }
+
+        // 2️⃣ Extract IDs
+        List<Long> leaveIds = leaves.stream()
+                .map(LeaveRequest::getId)
+                .toList();
+
+        // 3️⃣ Fetch approvals in ONE query
+        Map<Long, List<LeaveApprovalDto>> approvalMap =
+                fetchApprovalMap(leaveIds);
+
+        // 4️⃣ Map + merge
+        List<LeaveRequestDto> dtoList = leaves.stream()
+                .map(lr -> {
+                    LeaveRequestDto dto = Mapper.leaveRequestToDtoWithoutApprover(lr);
+                    dto.setApprovalDto(
+                            approvalMap.getOrDefault(lr.getId(), List.of())
+                    );
+                    return dto;
+                })
+                .toList();
+
+        return new PageImpl<>(
+                dtoList,
+                pageable,
+                leavePage.getTotalElements()
+        );
+    }
+
+
+    private Map<Long, List<LeaveApprovalDto>> fetchApprovalMap(List<Long> leaveIds) {
+        List<LeaveApproval> approval = approvalRepo.findByLeaveRequestIds(leaveIds);
+
+        return approval.stream().map(Mapper::LeaveApprovalToDto).collect(Collectors.groupingBy(LeaveApprovalDto::getLeaveRequestId));
     }
 }

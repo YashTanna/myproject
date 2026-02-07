@@ -69,9 +69,9 @@ const EmployeeListScreen = ({ navigation }) => {
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
 
-  useEffect(() => {
-    fetchEmployees();
-  }, []);
+  // useEffect(() => {
+  //   fetchEmployees();
+  // }, []);
 
   useFocusEffect(
     React.useCallback(() => {
@@ -129,9 +129,9 @@ const EmployeeListScreen = ({ navigation }) => {
 
   return (
     <View style={styles.container}>
-      <View style={styles.header}>
+      {/* <View style={styles.header}>
         <Text style={styles.headerTitle}>All Employees</Text>
-      </View>
+      </View> */}
 
       <View style={styles.searchContainer}>
         <MaterialIcons

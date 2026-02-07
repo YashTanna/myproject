@@ -58,7 +58,7 @@ public class EmployeeInitializer implements ApplicationRunner {
                 "Sanjana", "EMP005", Role.HOD, "9429735434"
         ));
         employeeService.createEmployee(createEmployeeDto(
-                "Heet", "EMP006", Role.EMPLOYEE, "9429735435"
+                "Heet", "EMP006", Role.EMPLOYEE, "9429735435", "yashtanna0505@gmail.com"
         ));
         System.out.println("✅ Employees seeded");
     }
@@ -97,6 +97,34 @@ public class EmployeeInitializer implements ApplicationRunner {
         emp.setFirstName(name);
         emp.setLastName("Test");
         emp.setEmail(name.toLowerCase() + "@test.com");
+        emp.setPhone(phone);
+        emp.setDepartment("IT");
+        emp.setDesignation(role.name());
+        emp.setEmployeeCode(code);
+        emp.setPasswordHash(passwordEncoder.encode("test@123"));
+        emp.setDateOfJoining(LocalDate.now().minusMonths(6));
+        emp.setDateOfBirth(LocalDate.now().minusYears(25));
+        emp.setBaseSalary(40000);
+        emp.setActive(true);
+        emp.setRole(Set.of(role));
+
+        AddressDto address = new AddressDto();
+        address.setStreet("Dev Street");
+        address.setCity("Dev City");
+        address.setState("Dev State");
+        address.setPincode("111111");
+        address.setCountry("India");
+
+        emp.setAddress(address);
+        return emp;
+    }
+
+    private EmployeeDto createEmployeeDto(String name, String code, Role role, String phone, String email) {
+
+        EmployeeDto emp = new EmployeeDto();
+        emp.setFirstName(name);
+        emp.setLastName("Test");
+        emp.setEmail(email);
         emp.setPhone(phone);
         emp.setDepartment("IT");
         emp.setDesignation(role.name());

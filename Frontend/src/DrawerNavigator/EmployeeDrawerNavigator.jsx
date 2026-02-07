@@ -1,18 +1,59 @@
+import React from 'react';
 import { createDrawerNavigator } from '@react-navigation/drawer';
 import { TouchableOpacity, StyleSheet } from 'react-native';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
-
 import HomeScreen from '../screen/HomeScreen';
 import ProfileScreen from '../screen/ProfileScreen';
 import SalarySlipScreen from '../screen/SalarySlipScreen';
 import CustomDrawerContent from './Customdrawercontent';
-
 const Drawer = createDrawerNavigator();
 
 const EmployeeDrawerNavigator = () => {
+  // Menu configuration for Employee
+
+  const menuConfig = [
+    {
+      name: 'Home',
+      label: 'Dashboard',
+      icon: 'dashboard',
+      iconSet: 'MaterialIcons',
+      route: 'Home',
+    },
+    {
+      name: 'SalarySlip',
+      label: 'Salary Slips',
+      icon: 'receipt-long',
+      iconSet: 'MaterialIcons',
+      route: 'SalarySlip',
+    },
+    {
+      name: 'Profile',
+      label: 'My Profile',
+      icon: 'person',
+      iconSet: 'MaterialIcons',
+      route: 'Profile',
+    },
+  ];
+
+  // Quick actions for Employee
+  const quickActions = [
+    {
+      label: 'Request Leave',
+      icon: 'add-circle-outline',
+      iconSet: 'MaterialIcons',
+      route: 'AddLeave',
+    },
+  ];
+
   return (
     <Drawer.Navigator
-      drawerContent={props => <CustomDrawerContent {...props} />}
+      drawerContent={props => (
+        <CustomDrawerContent
+          {...props}
+          menuConfig={menuConfig}
+          quickActions={quickActions}
+        />
+      )}
       screenOptions={{
         drawerStyle: {
           width: 280,
@@ -28,13 +69,6 @@ const EmployeeDrawerNavigator = () => {
         headerTitleStyle: {
           fontWeight: '600',
           fontSize: 18,
-        },
-        drawerActiveTintColor: '#007AFF',
-        drawerInactiveTintColor: '#666',
-        drawerActiveBackgroundColor: 'transparent',
-        drawerInactiveBackgroundColor: 'transparent',
-        drawerLabelStyle: {
-          marginLeft: -16,
         },
       }}
     >

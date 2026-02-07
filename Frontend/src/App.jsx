@@ -1,23 +1,17 @@
-import { View, Text, StatusBar, ActivityIndicator } from 'react-native';
-import React, { useEffect } from 'react';
+import { View, StatusBar, ActivityIndicator } from 'react-native';
 import LoginScreen from './screen/LoginScreen';
-import {
-  CommonActions,
-  NavigationContainer,
-  useNavigation,
-} from '@react-navigation/native';
+import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import AddLeaveScreen from './screen/LeaveRequestScreen';
 import { AuthProvider, useAuth } from './auth/AuthContext';
 import ChangePasswordScreen from './screen/ChangePasswordScreen';
-import EmployeeTabNavigator from './TabNavigator/EmployeeTabNavigator';
-import HODTabNavigator from './TabNavigator/HODTabNavigator';
-import HRTabNavigator from './TabNavigator/HRTabNavigator';
-import AdminTabNavigator from './TabNavigator/AdminTabNavigator';
 import EmployeeDetailScreen from './screen/Admin/EmployeeDetailScreen';
 import SubordinatesListScreen from './screen/SubordinatesListScreen';
 import EditProfile from './screen/EditProfileScreen';
 import EmployeeDrawerNavigator from './DrawerNavigator/EmployeeDrawerNavigator';
+import HODDrawerNavigator from './DrawerNavigator/HODDrawerNavigator';
+import HRDrawerNavigator from './DrawerNavigator/HRDrawerNavigator';
+import AdminDrawerNavigator from './DrawerNavigator/Admindrawernavigator';
 
 const Stack = createNativeStackNavigator();
 
@@ -42,7 +36,7 @@ const EmployeeStack = () => (
 
 const HODStack = () => (
   <Stack.Navigator screenOptions={{ headerShown: false }}>
-    <Stack.Screen name="HODTabNavigator" component={HODTabNavigator} />
+    <Stack.Screen name="HODDrawerNavigator" component={HODDrawerNavigator} />
     <Stack.Screen name="ChangePassword" component={ChangePasswordScreen} />
     <Stack.Screen name="SubordinatesList" component={SubordinatesListScreen} />
     <Stack.Screen name="EditProfile" component={EditProfile} />
@@ -51,7 +45,7 @@ const HODStack = () => (
 
 const HRStack = () => (
   <Stack.Navigator screenOptions={{ headerShown: false }}>
-    <Stack.Screen name="HRTabNavigator" component={HRTabNavigator} />
+    <Stack.Screen name="HRDrawerNavigator" component={HRDrawerNavigator} />
     <Stack.Screen name="ChangePassword" component={ChangePasswordScreen} />
     <Stack.Screen name="SubordinatesList" component={SubordinatesListScreen} />
     <Stack.Screen name="EditProfile" component={EditProfile} />
@@ -60,7 +54,10 @@ const HRStack = () => (
 
 const AdminStack = () => (
   <Stack.Navigator screenOptions={{ headerShown: false }}>
-    <Stack.Screen name="AdminTabNavigator" component={AdminTabNavigator} />
+    <Stack.Screen
+      name="AdminDrawerNavigator"
+      component={AdminDrawerNavigator}
+    />
     <Stack.Screen name="EmployeeDetail" component={EmployeeDetailScreen} />
     <Stack.Screen name="SubordinatesList" component={SubordinatesListScreen} />
     <Stack.Screen name="ChangePassword" component={ChangePasswordScreen} />

@@ -1,6 +1,9 @@
 package com.Backend.Management.App.service.helper;
 
-import com.Backend.Management.App.model.*;
+import com.Backend.Management.App.model.Employee;
+import com.Backend.Management.App.model.LeaveDuration;
+import com.Backend.Management.App.model.LeaveRequest;
+import com.Backend.Management.App.model.LeaveStatus;
 import com.Backend.Management.App.repository.AttendanceOverrideRepository;
 import com.Backend.Management.App.repository.LeaveRequestRepository;
 import org.springframework.stereotype.Component;
@@ -9,8 +12,6 @@ import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.List;
-import java.util.Set;
-import java.util.stream.Collectors;
 
 @Component
 public class WorkingDayCalculator {
@@ -34,10 +35,10 @@ public class WorkingDayCalculator {
                 .filter(l -> l.getStatus() == LeaveStatus.APPROVED)
                 .toList();
 
-        Set<LocalDate> manualAbsences = aoRepo.findByEmployeeAndMonth(employee.getId(), year, month)
-                .stream()
-                .map(AttendanceOverride::getDate)
-                .collect(Collectors.toSet());
+//        Set<LocalDate> manualAbsences = aoRepo.findByEmployeeAndMonth(employee.getId(), year, month)
+//                .stream()
+//                .map(AttendanceOverride::getDate)
+//                .collect(Collectors.toSet());
 
         for (int day = 1; day <= totalDaysInMonth; day++) {
             LocalDate date = yearMonth.atDay(day);
@@ -46,9 +47,9 @@ public class WorkingDayCalculator {
                 continue;
             }
 
-            if (manualAbsences.contains(date)) {
-                continue;
-            }
+//            if (manualAbsences.contains(date)) {
+//                continue;
+//            }
 
             double dayValue = getDayValueBasedOnLeave(date, allLeaves);
             workingDays += dayValue;

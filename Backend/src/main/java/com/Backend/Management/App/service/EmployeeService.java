@@ -37,6 +37,10 @@ public class EmployeeService {
         return repo.findEmployeeIdByEmail(email).orElseThrow(() -> new EmployeeNotFoundException(email));
     }
 
+    public List<EmployeeBasicDto> getAllBasicEmployee(Long empId) {
+        return repo.getAllEmployeeBasicDto(empId);
+    }
+
     @Transactional
     public EmployeeDto createEmployee(EmployeeDto employee) {
 

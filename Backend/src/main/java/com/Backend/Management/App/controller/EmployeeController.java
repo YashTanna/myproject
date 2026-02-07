@@ -95,4 +95,11 @@ public class EmployeeController {
         Long empId = service.getIdByEmail(principal.getName());
         return ResponseEntity.ok(service.updateMyProfile(empId, dto));
     }
+
+    @PreAuthorize("hasAnyRole('ADMIN','HR')")
+    @GetMapping("/basic")
+    public ResponseEntity<List<EmployeeBasicDto>> getAllBasic(Principal principal) {
+        Long empId = service.getIdByEmail(principal.getName());
+        return ResponseEntity.ok(service.getAllBasicEmployee(empId));
+    }
 }

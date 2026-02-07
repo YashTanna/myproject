@@ -2,6 +2,8 @@ package com.Backend.Management.App.service;
 
 import com.Backend.Management.App.configurer.Mapper;
 import com.Backend.Management.App.dto.EmployeeLeaveBalanceDto;
+import com.Backend.Management.App.dto.LeaveApprovalDto;
+import com.Backend.Management.App.dto.LeaveRequestDto;
 import com.Backend.Management.App.exception.BalanceNotFoundException;
 import com.Backend.Management.App.exception.EmployeeNotFoundException;
 import com.Backend.Management.App.model.*;
@@ -188,6 +190,82 @@ public class EmployeeLeaveBalanceService {
             repo.save(unpaid);
         } else {
             approval.setApprovedPaidDays(0);
+            approval.setApprovedUnpaidDays(approvedDays);
+
+            EmployeeLeaveBalance unpaid =
+                    repo.findByLeaveTypeAndEmployeeIdAndYear(
+                            LeaveType.LWP, empId, today.getYear()
+                    ).orElseThrow(() ->
+                            new BalanceNotFoundException(empId, LeaveType.LWP)
+                    );
+
+            unpaid.setUsedDays(unpaid.getUsedDays() + approvedDays);
+            repo.save(unpaid);
+        }
+
+        repo.save(paidBalance);
+    }
+
+    @Transactional
+    public void processLeaveDeductionDto(
+            LeaveApprovalDto approval,
+            LeaveRequestDto request,
+            int year
+    ) {
+        double approvedDays = approval.getApprovedDays();
+        LeaveType leaveType = request.getLeaveType();
+        Long empId = request.getId();
+
+        if (leaveType == LeaveType.LWP) {
+            EmployeeLeaveBalance unpaid = repo.findByLeaveTypeAndEmployeeIdAndYear(LeaveType.LWP, empId, year).orElseThrow(() -> new BalanceNotFoundException(empId, LeaveType.LWP));
+            double remainingUnpaid = unpaid.getRemainingDays();
+            if (remainingUnpaid < approvedDays)
+                throw new IllegalArgumentException("Insufficient unpaid leave balance");
+
+            approval.setApprovedPaidDays(0.0);
+            approval.setApprovedUnpaidDays(approvedDays);
+            unpaid.setUsedDays(unpaid.getUsedDays() + approvedDays);
+            repo.save(unpaid);
+            return;
+        }
+
+        EmployeeLeaveBalance paidBalance =
+                repo.findByLeaveTypeAndEmployeeIdAndYear(leaveType, empId, today.getYear())
+                        .orElseThrow(() ->
+                                new BalanceNotFoundException(empId, leaveType)
+                        );
+
+        double remainingPaid =
+                paidBalance.getAllocatedDays() - paidBalance.getUsedDays();
+
+        if (remainingPaid >= approvedDays) {
+            approval.setApprovedPaidDays(approvedDays);
+            approval.setApprovedUnpaidDays(0.0);
+            paidBalance.setUsedDays(
+                    paidBalance.getUsedDays() + approvedDays
+            );
+        } else if (remainingPaid > 0) {
+            approval.setApprovedPaidDays(remainingPaid);
+            approval.setApprovedUnpaidDays(approvedDays - remainingPaid);
+
+            paidBalance.setUsedDays(
+                    paidBalance.getUsedDays() + remainingPaid
+            );
+
+            EmployeeLeaveBalance unpaid =
+                    repo.findByLeaveTypeAndEmployeeIdAndYear(
+                            LeaveType.LWP, empId, today.getYear()
+                    ).orElseThrow(() ->
+                            new BalanceNotFoundException(empId, LeaveType.LWP)
+                    );
+
+            unpaid.setUsedDays(
+                    unpaid.getUsedDays() + (approvedDays - remainingPaid)
+            );
+
+            repo.save(unpaid);
+        } else {
+            approval.setApprovedPaidDays(0.0);
             approval.setApprovedUnpaidDays(approvedDays);
 
             EmployeeLeaveBalance unpaid =

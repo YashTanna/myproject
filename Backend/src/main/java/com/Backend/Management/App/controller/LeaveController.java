@@ -8,12 +8,12 @@ import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.coyote.BadRequestException;
+import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
-import java.nio.file.AccessDeniedException;
 import java.security.Principal;
 import java.util.List;
 
@@ -52,18 +52,33 @@ public class LeaveController {
         return ResponseEntity.ok(service.cancelLeave(id));
     }
 
-    @PreAuthorize("hasAnyRole('HOD','HR')")
-    @GetMapping("/pending")
-    public ResponseEntity<List<LeaveRequestDto>> getPendingLeave() throws AccessDeniedException {
-        return ResponseEntity.ok(service.getAllPendingLeaves());
+//    @PreAuthorize("hasAnyRole('HOD','HR')")
+//    @GetMapping("/pending")
+//    public ResponseEntity<List<LeaveRequestDto>> getPendingLeave() throws AccessDeniedException {
+//        return ResponseEntity.ok(service.getAllPendingLeaves());
+//    }
+
+    @PreAuthorize("hasRole('HR')")
+    @GetMapping("/pending/hr")
+    public ResponseEntity<Page<LeaveRequestDto>> getPendingLeaves(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size
+    ) {
+        return ResponseEntity.ok(service.getAllPendingLeaves(page, size));
     }
 
+    @PreAuthorize("hasRole('HOD')")
     @GetMapping("/pending/hod")
-    public ResponseEntity<List<LeaveRequestDto>> getPendingLeaveOfHod(Authentication authentication) {
-//        log.info("Authentication : {}", authentication);
-        System.out.println("Authentication : " + authentication);
-        return ResponseEntity.ok(service.getHodLeaveByDepartment(authentication));
+    public ResponseEntity<Page<LeaveRequestDto>> getPendingLeaveOfHod(
+            Authentication authentication,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size
+    ) {
+        return ResponseEntity.ok(
+                service.getHodLeaveByDepartment(authentication, page, size)
+        );
     }
+
 
     @PreAuthorize("hasAnyRole('HOD')")
     @PostMapping("/approve-hod")
@@ -77,11 +92,6 @@ public class LeaveController {
     public ResponseEntity<LeaveApprovalDto> approveLeaveByHR(@RequestBody @Valid CreateLeaveApprovalDto dto, Authentication authentication) throws BadRequestException {
         LeaveApprovalDto res = serviceApprove.approveLeaveByHR(dto, authentication);
         return ResponseEntity.ok(res);
-    }
-
-    private boolean hasRole(Authentication auth) {
-        return auth.getAuthorities().stream()
-                .anyMatch(a -> a.getAuthority().equals("ROLE_HOD"));
     }
 
     @PreAuthorize("hasAnyRole('ADMIN')")

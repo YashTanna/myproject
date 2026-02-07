@@ -10,11 +10,36 @@ import java.util.List;
 
 public class Mapper {
 
-
     /*
      * It Maps LeaveRequest to LeaveRequestDto
      */
+
+    //public static LeaveRequestDto leaveRequestToDto(LeaveRequest request) {
+    //        LeaveRequestDto dto = new LeaveRequestDto();
+    //        Employee employee = request.getEmployee();
+    //        dto.setId(request.getId());
+    //        dto.setName(employee.getFirstName() + " " + employee.getLastName());
+    //        dto.setDepartment(employee.getDepartment());
+    //        dto.setEmployeeId(employee.getId());
+    //        dto.setLeaveType(request.getLeaveType());
+    //        dto.setFromDate(request.getFromDate());
+    //        dto.setToDate(request.getToDate());
+    //        dto.setReason(request.getReason());
+    //        dto.setRequestedDays(request.getRequestedDays());
+    //        dto.setStatus(request.getStatus());
+    //        dto.setRequestedAt(request.getRequestedAt());
+    //        dto.setApprovalDto(request.getApprovals().stream().map(Mapper::LeaveApprovalToDto).toList());
+    //        dto.setLeaveDuration(request.getLeaveDuration());
+    //        return dto;
+    //    }
+
     public static LeaveRequestDto leaveRequestToDto(LeaveRequest request) {
+        LeaveRequestDto dto = Mapper.leaveRequestToDtoWithoutApprover(request);
+        dto.setApprovalDto(request.getApprovals().stream().map(Mapper::LeaveApprovalToDto).toList());
+        return dto;
+    }
+
+    public static LeaveRequestDto leaveRequestToDtoWithoutApprover(LeaveRequest request) {
         LeaveRequestDto dto = new LeaveRequestDto();
         Employee employee = request.getEmployee();
         dto.setId(request.getId());
@@ -28,7 +53,6 @@ public class Mapper {
         dto.setRequestedDays(request.getRequestedDays());
         dto.setStatus(request.getStatus());
         dto.setRequestedAt(request.getRequestedAt());
-        dto.setApprovalDto(request.getApprovals().stream().map(Mapper::LeaveApprovalToDto).toList());
         dto.setLeaveDuration(request.getLeaveDuration());
         return dto;
     }
@@ -52,6 +76,75 @@ public class Mapper {
         dto.setApprovedUnpaidDays(approval.getApprovedUnpaidDays());
         return dto;
     }
+
+    public static LeaveApproval toLeaveApprovalEntity(
+            LeaveApprovalDto dto,
+            Employee approver,
+            LeaveRequest leaveRequest
+    ) {
+        if (dto == null) {
+            return null;
+        }
+
+        LeaveApproval entity = new LeaveApproval();
+
+        entity.setId(dto.getId());
+        entity.setApprover(approver);
+        entity.setLeaveRequest(leaveRequest);
+
+        entity.setApprovedFrom(dto.getApprovedFrom());
+        entity.setApprovedTo(dto.getApprovedTo());
+        entity.setApprovedDays(dto.getApprovedDays());
+
+        entity.setApprovedPaidDays(
+                dto.getApprovedPaidDays() != null ? dto.getApprovedPaidDays() : 0.0
+        );
+        entity.setApprovedUnpaidDays(
+                dto.getApprovedUnpaidDays() != null ? dto.getApprovedUnpaidDays() : 0.0
+        );
+
+        entity.setRejected(dto.isRejected());
+        entity.setComment(dto.getComment());
+        entity.setApprovedAt(dto.getApprovedAt());
+        entity.setResultingStatus(dto.getResultingStatus());
+        LeaveRequest request = new LeaveRequest();
+        request.setId(dto.getLeaveRequestId());
+        entity.setLeaveRequest(request);
+
+        return entity;
+    }
+
+    public static LeaveRequest toLeaveRequestEntity(
+            LeaveRequestDto dto,
+            Employee employee
+    ) {
+        if (dto == null) {
+            return null;
+        }
+
+        LeaveRequest entity = new LeaveRequest();
+
+        entity.setId(dto.getId());
+        entity.setEmployee(employee);          // REQUIRED for deduction logic
+        entity.setLeaveType(dto.getLeaveType());
+
+        entity.setFromDate(dto.getFromDate());
+        entity.setToDate(dto.getToDate());
+        entity.setRequestedDays(dto.getRequestedDays());
+        entity.setReason(dto.getReason());
+
+        entity.setStatus(dto.getStatus());
+        entity.setRequestedAt(dto.getRequestedAt());
+        entity.setLeaveDuration(dto.getLeaveDuration());
+
+        // approvals are intentionally NOT mapped here
+        // because:
+        // 1. deduction logic does not depend on them
+        // 2. avoids accidental cascade persist/update issues
+
+        return entity;
+    }
+
 
     /*
      * It Maps EmployeeLeaveBalance to EmployeeLeaveBalanceDto
@@ -211,7 +304,7 @@ public class Mapper {
 
 
     /*
-     * This method is use to convert incoming EmployeeDto to Employee Entity.
+     * This method is used to convert incoming EmployeeDto to Employee Entity.
      * */
     public static Employee dtoToEmployee(EmployeeDto dto, Employee manager) {
         Employee employee = new Employee();
@@ -336,4 +429,21 @@ public class Mapper {
         return contact;
     }
 
+    public static AttendanceOverride AttendanceOverrideDtoToModal(AttendanceOverrideDto dto, Employee employee) {
+        AttendanceOverride modal = new AttendanceOverride();
+        modal.setDate(dto.getDate());
+        modal.setEmployee(employee);
+        modal.setReason(dto.getReason());
+        modal.setLeaveDuration(dto.getLeaveDuration());
+        return modal;
+    }
+
+    public static AttendanceOverrideDto AttendanceOverrideModalToDto(AttendanceOverride modal) {
+        AttendanceOverrideDto dto = new AttendanceOverrideDto();
+        dto.setReason(modal.getReason());
+        dto.setDate(modal.getDate());
+        dto.setEmpId(modal.getEmployee().getId());
+        dto.setLeaveDuration(modal.getLeaveDuration());
+        return dto;
+    }
 }

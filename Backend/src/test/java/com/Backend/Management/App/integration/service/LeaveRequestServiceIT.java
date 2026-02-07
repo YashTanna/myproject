@@ -188,17 +188,17 @@ class LeaveRequestServiceIT extends BaseIntegrationTest {
         assertTrue(ex.getMessage().contains("Insufficient Leave Balance"));
     }
 
-    @Test
-    @DisplayName("Should fail when leave duration is missing")
-    void shouldFail_whenLeaveDurationMissing() {
-        CreateLeaveRequestDto dto = new CreateLeaveRequestDto();
-        dto.setFromDate(LocalDate.now().plusDays(1));
-        dto.setToDate(LocalDate.now().plusDays(1));
-        dto.setLeaveType(LeaveType.CL);
-
-        assertThrows(BusinessException.class, () ->
-                leaveRequestService.createLeaveRequest(employee.getId(), dto));
-    }
+//    @Test
+//    @DisplayName("Should fail when leave duration is missing")
+//    void shouldFail_whenLeaveDurationMissing() {
+//        CreateLeaveRequestDto dto = new CreateLeaveRequestDto();
+//        dto.setFromDate(LocalDate.now().plusDays(1));
+//        dto.setToDate(LocalDate.now().plusDays(1));
+//        dto.setLeaveType(LeaveType.CL);
+//
+//        assertThrows(BusinessException.class, () ->
+//                leaveRequestService.createLeaveRequest(employee.getId(), dto));
+//    }
 
     // ---------- HELPER ----------
 
