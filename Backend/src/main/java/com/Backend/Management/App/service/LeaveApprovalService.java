@@ -31,19 +31,19 @@ public class LeaveApprovalService {
     private final LeaveRequestRepository lrepo;
     private final EmployeeRepository erepo;
     private final EmployeeLeaveBalanceService balanceService;
-    private final EmailService emailService;
 
     public LeaveApprovalService(
             LeaveApprovalRepository repo,
             LeaveRequestRepository lrepo,
             EmployeeRepository erepo,
-            EmployeeLeaveBalanceService balanceService, EmailService emailService
+            EmployeeLeaveBalanceService balanceService
+//            EmailService emailService
     ) {
         this.repo = repo;
         this.lrepo = lrepo;
         this.erepo = erepo;
         this.balanceService = balanceService;
-        this.emailService = emailService;
+//        this.emailService = emailService;
     }
 
     // =======================
@@ -127,16 +127,16 @@ public class LeaveApprovalService {
 
             System.out.println("Before calling mail");
 
-            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
-                @Override
-                public void afterCommit() {
-                    String subject = "Leave Request Update – Approved by HOD";
-
-                    emailService.sendEmail(employeeEmail, subject, sendHODRejectionEmail(employeeName, request, dto));
-                }
-            });
-
-            System.out.println("After calling mail");
+//            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+//                @Override
+//                public void afterCommit() {
+//                    String subject = "Leave Request Update – Approved by HOD";
+//
+//                    emailService.sendEmail(employeeEmail, subject, sendHODRejectionEmail(employeeName, request, dto));
+//                }
+//            });
+//
+//            System.out.println("After calling mail");
 
             return Mapper.LeaveApprovalToDto(approval);
         }
@@ -181,7 +181,7 @@ public class LeaveApprovalService {
 
         String subject = "Leave Request Approved – Action Required";
 
-        emailService.sendEmail(employeeEmail, subject, sendHODApprovalEmail(employeeName, request, dto, approvedDays));
+//        emailService.sendEmail(employeeEmail, subject, sendHODApprovalEmail(employeeName, request, dto, approvedDays));
 
         return Mapper.LeaveApprovalToDto(approval);
     }
@@ -605,7 +605,7 @@ public class LeaveApprovalService {
                         "</body>" +
                         "</html>";
 
-        emailService.sendEmail(employeeEmail, subject, text);
+//        emailService.sendEmail(employeeEmail, subject, text);
     }
 
     private void sendHRRejectionEmail(String employeeEmail, String employeeName, LeaveRequest request, CreateLeaveApprovalDto dto) {
@@ -713,7 +713,7 @@ public class LeaveApprovalService {
                         "</body>" +
                         "</html>";
 
-        emailService.sendEmail(employeeEmail, subject, text);
+//        emailService.sendEmail(employeeEmail, subject, text);
     }
 
     // =======================

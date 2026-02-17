@@ -3,9 +3,9 @@ spring:
     name: Management-App
 
   datasource:
-    url: ${MYSQL_URL}/temp5
-    username: ${MYSQL_USER}
-    password: ${MYSQL_PASSWORD}
+    url: jdbc:mysql://${MYSQL_HOST:localhost}:${MYSQL_PORT:3306}/${MYSQL_DB:yash}
+    username: ${MYSQL_USER:root}
+    password: ${MYSQL_PASSWORD:root}
 
   jpa:
     hibernate:
@@ -39,7 +39,7 @@ jwt:
   secret: ${JWT_SECRET}
 
 server:
-  port: 8080
+  port: ${PORT:8080}
 
 #logging:
 #  level:
