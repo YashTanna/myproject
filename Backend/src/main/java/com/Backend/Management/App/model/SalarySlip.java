@@ -55,6 +55,12 @@ public class SalarySlip {
     @Column(nullable = false)
     private double unpaidLeaveDays;
 
+    private double pfEmployee;
+
+    private double pfEmployer;
+
+    private double professionalTax;
+
     private double deductions;
 
     private double netSalary;

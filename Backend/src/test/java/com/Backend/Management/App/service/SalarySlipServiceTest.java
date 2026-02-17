@@ -111,7 +111,9 @@ class SalarySlipServiceTest {
                     service.generateSalarySlip(employee, null, 2026, 1);
 
             double perDay = 30000.0 / 30;
-            assertEquals(30000 - (3 * perDay), dto.getNetSalary());
+            double pfEmployee = 30000.0 * 0.12;
+            double professionalTax = 200.0;
+            assertEquals(30000 - (3 * perDay) - pfEmployee - professionalTax, dto.getNetSalary());
         }
 
         @Test
@@ -130,7 +132,9 @@ class SalarySlipServiceTest {
             SalarySlipDto dto =
                     service.generateSalarySlip(employee, null, 2026, 1);
 
-            assertEquals(30000.0, dto.getNetSalary());
+            double pfEmployee = 30000.0 * 0.12;
+            double professionalTax = 200.0;
+            assertEquals(30000.0 - pfEmployee - professionalTax, dto.getNetSalary());
         }
 
         @Test
@@ -147,7 +151,9 @@ class SalarySlipServiceTest {
                     service.generateSalarySlip(employee, null, 2026, 12);
 
             double perDay = 30000.0 / 30;
-            assertEquals(30000 + (5 * perDay), dto.getNetSalary());
+            double pfEmployee = 30000.0 * 0.12;
+            double professionalTax = 200.0;
+            assertEquals(30000 + (5 * perDay) - pfEmployee - professionalTax, dto.getNetSalary());
         }
     }
 

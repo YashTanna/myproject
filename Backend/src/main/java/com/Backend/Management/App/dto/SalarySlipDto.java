@@ -36,6 +36,12 @@ public class SalarySlipDto {
     @PositiveOrZero(message = "Unpaid Leaves Days must be positive or zero")
     private double unpaidLeaveDays;
 
+    private double pfEmployee;
+
+    private double pfEmployer;
+
+    private double professionalTax;
+
     @NotNull(message = " can not be null")
     @PositiveOrZero(message = "Deduction must be positive or zero")
     private Double deduction;
@@ -67,6 +73,9 @@ public class SalarySlipDto {
                 ", month=" + month +
                 ", paidLeaveDays=" + paidLeaveDays +
                 ", unpaidLeaveDays=" + unpaidLeaveDays +
+                ", pfEmployee=" + pfEmployee +
+                ", pfEmployer=" + pfEmployer +
+                ", professionalTax=" + professionalTax +
                 ", deduction=" + deduction +
                 ", netSalary=" + netSalary +
                 ", generatedAt=" + generatedAt +

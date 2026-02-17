@@ -923,6 +923,9 @@ const SalarySlipScreen = ({ navigation }) => {
     });
   };
 
+  const getUnpaidLeaveDeduction = slip =>
+    slip.deduction - (slip.pfEmployee || 0) - (slip.professionalTax || 0);
+
   const handleDownload = async () => {
     try {
       if (!selectedSlip) return;
@@ -1143,27 +1146,39 @@ const SalarySlipScreen = ({ navigation }) => {
             <span style="color: #F44336;">●</span> Deductions
           </div>
           <div class="detail-card">
-            ${
-              selectedSlip.deduction > 0
-                ? `
+            ${selectedSlip.pfEmployee > 0 ? `
               <div class="detail-row">
-                <span class="detail-label">Unpaid Leave Deduction${
-                  selectedSlip.unpaidLeaveDays > 0
-                    ? ` (${selectedSlip.unpaidLeaveDays} ${
-                        selectedSlip.unpaidLeaveDays === 1 ? 'day' : 'days'
-                      })`
-                    : ''
-                }</span>
-                <span class="detail-value deduction-value">-${formatCurrency(
-                  selectedSlip.deduction,
-                )}</span>
+                <span class="detail-label">Employee PF (12%)</span>
+                <span class="detail-value deduction-value">-${formatCurrency(selectedSlip.pfEmployee)}</span>
               </div>
-            `
-                : `
+            ` : ''}
+            ${selectedSlip.professionalTax > 0 ? `
+              <div class="detail-row">
+                <span class="detail-label">Professional Tax</span>
+                <span class="detail-value deduction-value">-${formatCurrency(selectedSlip.professionalTax)}</span>
+              </div>
+            ` : ''}
+            ${selectedSlip.unpaidLeaveDays > 0 ? `
+              <div class="detail-row">
+                <span class="detail-label">Unpaid Leave Deduction (${selectedSlip.unpaidLeaveDays} ${selectedSlip.unpaidLeaveDays === 1 ? 'day' : 'days'})</span>
+                <span class="detail-value deduction-value">-${formatCurrency(getUnpaidLeaveDeduction(selectedSlip))}</span>
+              </div>
+            ` : ''}
+            ${selectedSlip.deduction > 0 ? `
+              <div class="divider"></div>
+              <div class="detail-row total-row">
+                <span class="detail-label" style="font-weight: 600;">Total Deductions</span>
+                <span class="detail-value deduction-value" style="font-size: 16px;">-${formatCurrency(selectedSlip.deduction)}</span>
+              </div>
+            ` : `
               <div class="no-deduction">✓ No deductions this month</div>
-            `
-            }
+            `}
           </div>
+          ${selectedSlip.pfEmployer > 0 ? `
+            <div style="margin-top: 8px; padding: 10px; background: #E3F2FD; border-radius: 8px; border-left: 3px solid #1565C0; font-size: 12px; color: #1565C0;">
+              ℹ️ Employer PF Contribution (12%): ${formatCurrency(selectedSlip.pfEmployer)}
+            </div>
+          ` : ''}
         </div>
 
         ${
@@ -1182,28 +1197,30 @@ const SalarySlipScreen = ({ navigation }) => {
         <div class="summary">
           <div class="summary-row">
             <span>Total Earnings</span>
-            <span class="detail-value earning-value">${formatCurrency(
-              selectedSlip.totalEarning,
-            )}</span>
+            <span class="detail-value earning-value">${formatCurrency(selectedSlip.totalEarning)}</span>
           </div>
-          ${
-            selectedSlip.deduction > 0
-              ? `
+          ${selectedSlip.pfEmployee > 0 ? `
           <div class="summary-row">
-            <span>Total Deductions</span>
-            <span class="detail-value deduction-value">-${formatCurrency(
-              selectedSlip.deduction,
-            )}</span>
+            <span>Employee PF (12%)</span>
+            <span class="detail-value deduction-value">-${formatCurrency(selectedSlip.pfEmployee)}</span>
           </div>
-          `
-              : ''
-          }
+          ` : ''}
+          ${selectedSlip.professionalTax > 0 ? `
+          <div class="summary-row">
+            <span>Professional Tax</span>
+            <span class="detail-value deduction-value">-${formatCurrency(selectedSlip.professionalTax)}</span>
+          </div>
+          ` : ''}
+          ${selectedSlip.unpaidLeaveDays > 0 ? `
+          <div class="summary-row">
+            <span>Unpaid Leave Deduction</span>
+            <span class="detail-value deduction-value">-${formatCurrency(getUnpaidLeaveDeduction(selectedSlip))}</span>
+          </div>
+          ` : ''}
           <div class="divider"></div>
           <div class="summary-row summary-total">
             <span>Net Pay</span>
-            <span class="amount">${formatCurrency(
-              selectedSlip.netSalary,
-            )}</span>
+            <span class="amount">${formatCurrency(selectedSlip.netSalary)}</span>
           </div>
         </div>
 
@@ -1347,19 +1364,53 @@ const SalarySlipScreen = ({ navigation }) => {
               <Text style={styles.sectionTitle}>Deductions</Text>
             </View>
             <View style={styles.detailCard}>
-              {selectedSlip.deduction > 0 ? (
+              {selectedSlip.pfEmployee > 0 && (
                 <View style={styles.detailRow}>
-                  <Text style={styles.detailLabel}>
-                    Unpaid Leave Deduction
-                    {selectedSlip.unpaidLeaveDays > 0 &&
-                      ` (${selectedSlip.unpaidLeaveDays} ${
-                        selectedSlip.unpaidLeaveDays === 1 ? 'day' : 'days'
-                      })`}
-                  </Text>
+                  <Text style={styles.detailLabel}>Employee PF (12%)</Text>
                   <Text style={[styles.detailValue, styles.deductionValue]}>
-                    -{formatCurrency(selectedSlip.deduction)}
+                    -{formatCurrency(selectedSlip.pfEmployee)}
                   </Text>
                 </View>
+              )}
+
+              {selectedSlip.professionalTax > 0 && (
+                <View style={styles.detailRow}>
+                  <Text style={styles.detailLabel}>Professional Tax</Text>
+                  <Text style={[styles.detailValue, styles.deductionValue]}>
+                    -{formatCurrency(selectedSlip.professionalTax)}
+                  </Text>
+                </View>
+              )}
+
+              {selectedSlip.unpaidLeaveDays > 0 && (
+                <View style={styles.detailRow}>
+                  <Text style={styles.detailLabel}>
+                    Unpaid Leave Deduction ({selectedSlip.unpaidLeaveDays}{' '}
+                    {selectedSlip.unpaidLeaveDays === 1 ? 'day' : 'days'})
+                  </Text>
+                  <Text style={[styles.detailValue, styles.deductionValue]}>
+                    -{formatCurrency(getUnpaidLeaveDeduction(selectedSlip))}
+                  </Text>
+                </View>
+              )}
+
+              {selectedSlip.deduction > 0 ? (
+                <>
+                  <View style={styles.divider} />
+                  <View style={[styles.detailRow, styles.totalRow]}>
+                    <Text style={[styles.detailLabel, styles.totalLabel]}>
+                      Total Deductions
+                    </Text>
+                    <Text
+                      style={[
+                        styles.detailValue,
+                        styles.deductionValue,
+                        styles.totalValue,
+                      ]}>
+                      -{formatCurrency(selectedSlip.deduction)}
+                    </Text>
+                  </View>
+                </>
               ) : (
                 <View style={styles.noDeductionBox}>
                   <MaterialIcons
@@ -1373,6 +1424,16 @@ const SalarySlipScreen = ({ navigation }) => {
                 </View>
               )}
             </View>
+
+            {selectedSlip.pfEmployer > 0 && (
+              <View style={styles.employerPfCard}>
+                <MaterialIcons name="info-outline" size={16} color="#1565C0" />
+                <Text style={styles.employerPfText}>
+                  Employer PF Contribution (12%):{' '}
+                  {formatCurrency(selectedSlip.pfEmployer)}
+                </Text>
+              </View>
+            )}
           </View>
 
           {selectedSlip.leaveRequests &&
@@ -1446,11 +1507,27 @@ const SalarySlipScreen = ({ navigation }) => {
                 {formatCurrency(selectedSlip.totalEarning)}
               </Text>
             </View>
-            {selectedSlip.deduction > 0 && (
+            {selectedSlip.pfEmployee > 0 && (
               <View style={styles.summaryRow}>
-                <Text style={styles.summaryLabel}>Total Deductions</Text>
+                <Text style={styles.summaryLabel}>Employee PF (12%)</Text>
                 <Text style={[styles.summaryValue, styles.deductionValue]}>
-                  -{formatCurrency(selectedSlip.deduction)}
+                  -{formatCurrency(selectedSlip.pfEmployee)}
+                </Text>
+              </View>
+            )}
+            {selectedSlip.professionalTax > 0 && (
+              <View style={styles.summaryRow}>
+                <Text style={styles.summaryLabel}>Professional Tax</Text>
+                <Text style={[styles.summaryValue, styles.deductionValue]}>
+                  -{formatCurrency(selectedSlip.professionalTax)}
+                </Text>
+              </View>
+            )}
+            {selectedSlip.unpaidLeaveDays > 0 && (
+              <View style={styles.summaryRow}>
+                <Text style={styles.summaryLabel}>Unpaid Leave Deduction</Text>
+                <Text style={[styles.summaryValue, styles.deductionValue]}>
+                  -{formatCurrency(getUnpaidLeaveDeduction(selectedSlip))}
                 </Text>
               </View>
             )}
@@ -1657,4 +1734,21 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
   },
   noDeductionText: { fontSize: 14, color: '#4CAF50', fontWeight: '500' },
+  employerPfCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginTop: 8,
+    padding: 10,
+    backgroundColor: '#E3F2FD',
+    borderRadius: 8,
+    borderLeftWidth: 3,
+    borderLeftColor: '#1565C0',
+  },
+  employerPfText: {
+    fontSize: 12,
+    color: '#1565C0',
+    fontWeight: '500',
+    flex: 1,
+  },
 });

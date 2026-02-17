@@ -170,6 +170,9 @@ public class Mapper {
         dto.setMonth(slip.getMonth());
         dto.setPaidLeaveDays(slip.getPaidLeaveDays());
         dto.setUnpaidLeaveDays(slip.getUnpaidLeaveDays());
+        dto.setPfEmployee(slip.getPfEmployee());
+        dto.setPfEmployer(slip.getPfEmployer());
+        dto.setProfessionalTax(slip.getProfessionalTax());
         dto.setDeduction(slip.getDeductions());
         dto.setNetSalary(slip.getNetSalary());
         dto.setGeneratedAt(slip.getGeneratedAt());

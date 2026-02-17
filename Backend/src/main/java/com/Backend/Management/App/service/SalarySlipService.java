@@ -112,9 +112,14 @@ public class SalarySlipService {
             paidLeaveEncashmentDays = remainingPaidLeaves;
         }
 
-        double deduction = unpaidLeave * perDaySalary;
+        double unpaidLeaveDeduction = unpaidLeave * perDaySalary;
 
-        double netSalary = employee.getBaseSalary() + paidLeaveEncashmentAmount - deduction;
+        double pfEmployee = employee.getBaseSalary() * 0.12;
+        double pfEmployer = employee.getBaseSalary() * 0.12;
+        double professionalTax = employee.getBaseSalary() > 25000 ? 200.0 : 0.0;
+
+        double totalDeductions = unpaidLeaveDeduction + pfEmployee + professionalTax;
+        double netSalary = employee.getBaseSalary() + paidLeaveEncashmentAmount - totalDeductions;
 
         SalarySlip slip = new SalarySlip();
         slip.setEmployee(employee);
@@ -123,7 +128,10 @@ public class SalarySlipService {
         slip.setBaseSalary(employee.getBaseSalary());
         slip.setPaidLeaveDays(paidLeave);
         slip.setUnpaidLeaveDays(unpaidLeave);
-        slip.setDeductions(deduction);
+        slip.setPfEmployee(pfEmployee);
+        slip.setPfEmployer(pfEmployer);
+        slip.setProfessionalTax(professionalTax);
+        slip.setDeductions(totalDeductions);
         slip.setNetSalary(netSalary);
         slip.setGeneratedAt(LocalDateTime.now());
         slip.setLeaveRequests(leaves);
